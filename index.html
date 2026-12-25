@@ -17,7 +17,8 @@
   .board{
     writing-mode:vertical-rl;
     display:flex;
-    gap:.55em;
+    flex-direction:column;
+    gap:.9em;
     align-items:flex-start;
     padding:6vh 4vw;
   }
@@ -33,17 +34,11 @@
   }
   .col:first-child{opacity:.96}
   .col:last-child{opacity:.8;font-size:clamp(24px,7.4vw,52px);padding-top:.28em}
-  .rule{
-    width:1px;align-self:stretch;
-    background:linear-gradient(180deg,rgba(60,55,48,0),rgba(60,55,48,.16),rgba(60,55,48,0));
-    margin:0 .1em;
-  }
 </style>
 </head>
 <body>
   <div class="board">
     <div class="col">余梦了了</div>
-    <div class="rule"></div>
     <div class="col">知不惜也</div>
   </div>
 </body>
