@@ -76,6 +76,16 @@ main{flex:1;display:flex;flex-direction:column}
   letter-spacing:0;color:#332a22;text-align:justify}
 .det .body p{margin-bottom:8px}
 .acts{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap}
+.vmask{position:fixed;inset:0;background:rgba(59,49,40,.28);z-index:99;display:flex;align-items:flex-end}
+.vbox{width:100%;max-height:70vh;overflow:auto;background:#f8f1e4;border-radius:14px 14px 0 0;padding:18px 22px 26px;
+  box-shadow:0 -6px 24px rgba(90,70,50,.18)}
+.vbox .vt{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:15px;letter-spacing:.28em;color:#8d3c28;text-align:center;margin-bottom:6px}
+.vbox .vh{font-size:11.5px;letter-spacing:.1em;color:var(--ink3);text-align:center;margin-bottom:14px}
+.vi{display:flex;align-items:baseline;gap:10px;padding:11px 2px;border-bottom:1px dotted var(--line);font-size:14px;color:#4a3d30}
+.vi.on{color:#8d3c28}
+.vi.on::before{content:"·";color:#a8492f;margin-right:-4px}
+.vi .vq{margin-left:auto;font-size:11px;letter-spacing:.1em;color:var(--ink3)}
+.vx{margin-top:16px;text-align:center;font-size:12.5px;letter-spacing:.2em;color:var(--ink3);padding:8px}
 .jian{margin-top:30px;padding-top:20px;border-top:1px dotted var(--line);font-size:15px;line-height:2.05;
   color:#5f5344;text-align:justify;letter-spacing:.02em}
 .jian .jt{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:12px;letter-spacing:.32em;color:#8d3c28;margin-bottom:9px}
@@ -106,7 +116,7 @@ main{flex:1;display:flex;flex-direction:column}
     <div class="d" id="date"></div>
   </div>
   <main id="view" class="view"></main>
-  <div class="ver"><a href="javascript:;" id="ver">v1.9.8.9.2</a></div>
+  <div class="ver"><a href="javascript:;" id="ver">v1.9.8.9.3</a></div>
 </div>
 <div class="nav" id="nav"><div class="in">
   <a href="javascript:;" data-t="today">今日</a>
@@ -178,7 +188,7 @@ const JIEQI=[[1,5,'小寒'],[1,20,'大寒'],[2,4,'立春'],[2,19,'雨水'],[3,5,
 [9,7,'白露'],[9,23,'秋分'],[10,8,'寒露'],[10,23,'霜降'],[11,7,'立冬'],[11,22,'小雪'],[12,7,'大雪'],[12,22,'冬至']];
 const S={tab:'today',draft:'',book:'san',q:'',page:1,detail:null,draw:false};
 const K='qh3_notes';
-const MYVER='1.9.8.9.2', MYCODE=26;
+const MYVER='1.9.8.9.3', MYCODE=27;
 const VERURL='https://yuzhi1003.github.io/qlz-data/version.json';
 const BOOKS={san:SAN,jue:JUE};
 function notes(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return []}}
@@ -281,11 +291,46 @@ function vDetail(){
     <div class="acts">
       <button class="btn" id="copy">抄入今日</button>
       <button class="btn ghost" id="speak">念</button>
+      <button class="btn ghost" id="vsel">换声</button>
       ${S.draw?'<button class="btn ghost" id="again">再翻一阕</button>':'<button class="btn ghost" id="toBook">回选本</button>'}
     </div>
   </div>`;
 }
 function drawOne(){const all=ALL();S.detail=all[Math.floor(Math.random()*all.length)];S.draw=true;S.tab='book';render();window.scrollTo(0,0)}
+function showVoices(){
+  const nat=window.QLZNative; let list=[];
+  try{ if(nat&&nat.voiceList) list=JSON.parse(nat.voiceList()||'[]') }catch(e){ list=[] }
+  if(!list.length){
+    const vs=(window.speechSynthesis&&window.speechSynthesis.getVoices())||[];
+    list=vs.filter(v=>/^zh/i.test(v.lang)).map((v,i)=>({i:i,n:v.name,q:0,f:/female|女|Xiaoxiao|Xiaoyi|Huihui|Tingting|Yaoyao|Meijia|Hiu/i.test(v.name)}));
+  }
+  if(!list.length && !showVoices._tried){
+    showVoices._tried=true;
+    setTimeout(()=>{ showVoices._tried=false; try{ nat&&nat.voiceList&&nat.voiceList() }catch(e){}; showVoices() },1400);
+    toast('正在问系统要声音…');
+    return;
+  }
+  if(!list.length){
+    const vs2=(window.speechSynthesis&&window.speechSynthesis.getVoices())||[];
+    if(!vs2.length){ toast('这本手机没有可选的语音，去系统里装一个中文语音引擎'); return; }
+  }
+  let cur=''; try{ cur=(nat&&nat.currentVoice)?nat.currentVoice():'' }catch(e){}
+  const mask=document.createElement('div'); mask.className='vmask';
+  mask.innerHTML='<div class="vbox"><div class="vt">换一个声音</div><div class="vh">点一下即试念一句 · 选中的记在册里</div><div class="vl">'
+    +list.map(v=>`<div class="vi${v.n===cur?' on':''}" data-i="${v.i}"><span>${esc(v.n)}</span><span class="vq">${v.f?'女声':(v.q>=400?'清':'常')}</span></div>`).join('')
+    +'</div><div class="vx" id="vx">收起</div></div>';
+  document.body.appendChild(mask);
+  mask.onclick=e=>{if(e.target===mask)mask.remove()};
+  mask.querySelector('#vx').onclick=()=>mask.remove();
+  mask.querySelectorAll('.vi').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i;
+    try{ if(nat&&nat.pickVoice){ nat.pickVoice(i); } else {
+      const vs=window.speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang)); const v=vs[i];
+      if(v){const u=new SpeechSynthesisUtterance('东风夜放花千树，更吹落、星如雨。');u.voice=v;u.lang=v.lang;u.rate=.86;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+    } }catch(e){}
+    mask.querySelectorAll('.vi').forEach(x=>x.classList.remove('on')); el.classList.add('on');
+  });
+}
 function speakNow(){
   const p=S.detail; if(!p) return;
   const t=p.t+(p.a?'，'+p.a:'')+'。'+p.p.map(x=>x.replace(/[，。、；：！？]$/,'')).join('，')+'。';
@@ -335,6 +380,7 @@ function bind(){
   const toBook=$('#toBook'); if(toBook) toBook.onclick=()=>{S.detail=null;S.draw=false;render();window.scrollTo(0,0)};
   const again=$('#again'); if(again) again.onclick=()=>drawOne();
   const sp=$('#speak'); if(sp) sp.onclick=()=>speakNow();
+  const vs2=$('#vsel'); if(vs2) vs2.onclick=()=>showVoices();
   const dr=$('#draw'); if(dr) dr.onclick=()=>drawOne();
   const cp=$('#copy'); if(cp) cp.onclick=()=>saveWord(S.detail.p[0],true);
 }
