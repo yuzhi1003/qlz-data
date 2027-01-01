@@ -161,21 +161,26 @@ const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'方才';if(s<3600)retur
 function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
 function me(){return (S.d?.members||[]).find(m=>m.id===S.me)||null}
 
+function withTimeout(ms){
+  const c=new AbortController();
+  const t=setTimeout(()=>c.abort(),ms);
+  return {signal:c.signal,clear:()=>clearTimeout(t)};
+}
 async function loadData(){
-  const tries=[
-    ()=>fetch(CFG.pages+CFG.path+'?t='+Date.now()),
-    ()=>fetch(CFG.cdn+CFG.path),
-    ()=>fetch(CFG.api+'contents/'+CFG.path)
-  ];
-  for(const f of tries){
+  // 先读随包带的那份（秒开），再读云端（求新）
+  const urls=[CFG.path, CFG.pages+CFG.path+'?t='+Date.now(), CFG.cdn+CFG.path, CFG.api+'contents/'+CFG.path];
+  for(const u of urls){
+    const w=withTimeout(6000);
     try{
-      const r=await f(); if(!r.ok) continue;
+      const r=await fetch(u,{signal:w.signal,cache:'no-cache'});
+      if(!r.ok) continue;
       const txt=await r.text();
       if(txt.trim().startsWith('{')) { const j=JSON.parse(txt); if(j.members) return j; }
       // Contents API
       const j=JSON.parse(txt);
       if(j.content) return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));
     }catch(e){}
+    finally{ w.clear(); }
   }
   return null;
 }
