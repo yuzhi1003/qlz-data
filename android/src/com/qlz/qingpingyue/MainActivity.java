@@ -9,9 +9,14 @@ import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.Context;
+import android.content.BroadcastReceiver;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Build.VERSION;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -24,16 +29,20 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import android.provider.Settings;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URL;
+import java.net.HttpURLConnection;
 
-// build-tag: v1.9.5-20270101
+// build-tag: v1.9.8.5-20270101
 public class MainActivity extends Activity {
 
     private static final String LIVE = "https://yuzhi1003.github.io/qlz-data/index.html";
@@ -228,16 +237,100 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void installApk(final String url) {
-            // 交给系统浏览器下载并安装，不走本包内的文件提供者，免得生事
-            if (url == null || !url.startsWith("https://")) return;
-            runOnUiThread(new Runnable() { @Override public void run() {
+            if (url == null || !url.startsWith("https://")) { toastOnUi("地址不对"); return; }
+            lastUrl = url;
+            toastOnUi("正在取新册页…");
+            new Thread(new Runnable() { @Override public void run() {
+                InputStream in1 = null;
                 try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setInstanceFollowRedirects(true);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(60000);
+                    c.connect();
+                    if (c.getResponseCode() != 200) { toastOnUi("取不到（" + c.getResponseCode() + "）"); return; }
+                    File out = new File(getCacheDir(), "update.apk");
+                    InputStream in = c.getInputStream();
+                    FileOutputStream os = new FileOutputStream(out);
+                    byte[] buf = new byte[32768];
+                    int n; long total = 0;
+                    while ((n = in.read(buf)) > 0) { os.write(buf, 0, n); total += n; }
+                    os.close(); in.close();
+                    if (out.length() < 100000) { toastOnUi("包不完整，稍后再试"); return; }
+                    final String path = out.getAbsolutePath();
+                    runOnUiThread(new Runnable() { @Override public void run() { sessionInstall(path); } });
                 } catch (Exception e) {
-                    toastOnUi("唤不起浏览器：" + e.getMessage());
+                    toastOnUi("下载失败：" + e.getMessage());
                 }
-            }});
+            }}).start();
         }
+    }
+
+    private BroadcastReceiver installRx = null;
+
+    private void sessionInstall(final String path) {
+        try {
+            if (VERSION.SDK_INT < 21) { openInBrowser(); return; }
+            if (VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                Toast.makeText(this, "请在设置里允许「清欢」安装应用，回来再点更新", Toast.LENGTH_LONG).show();
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            PackageInstaller pi = getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams sp =
+                    new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            sp.setAppPackageName(getPackageName());
+            final int sid = pi.createSession(sp);
+            PackageInstaller.Session sess = pi.openSession(sid);
+            FileInputStream in = new FileInputStream(path);
+            OutputStream out = sess.openWrite("base.apk", 0, -1);
+            byte[] buf = new byte[32768];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush();
+            sess.fsync(out);
+            out.close(); in.close();
+
+            watchInstallResult();
+            Intent back = new Intent(INSTALL_RX).setPackage(getPackageName());
+            int pf = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (VERSION.SDK_INT >= 31) pf |= 0x02000000; // FLAG_MUTABLE
+            PendingIntent pending = PendingIntent.getBroadcast(this, sid, back, pf);
+            sess.commit(pending.getIntentSender());
+            toastOnUi("已备好，正在唤起安装");
+        } catch (Exception e) {
+            toastOnUi("包内安装不顺，改走浏览器");
+            openInBrowser();
+        }
+    }
+
+    private static final String INSTALL_RX = "com.qlz.qingpingyue.INSTALL_RESULT";
+    private String lastUrl = "";
+
+    private void watchInstallResult() {
+        try {
+            if (installRx != null) return;
+            installRx = new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    try {
+                        int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1);
+                        String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+                        if (st == PackageInstaller.STATUS_SUCCESS) toastOnUi("装好了，重新打开即是新册");
+                        else if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                            Intent conf = (Intent) i.getParcelableExtra(Intent.EXTRA_INTENT);
+                            if (conf != null) { conf.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(conf); }
+                        } else toastOnUi("没装成：" + (msg == null ? "用户取消" : msg));
+                    } catch (Exception e) { }
+                }
+            };
+            registerReceiver(installRx, new IntentFilter(INSTALL_RX));
+        } catch (Exception e) { }
+    }
+
+    private void openInBrowser() {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(lastUrl))); }
+        catch (Exception e) { toastOnUi("没能打开下载页"); }
     }
 
     private void toastOnUi(final String m) {
@@ -331,6 +424,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (installRx != null) { try { unregisterReceiver(installRx); } catch (Exception e) { } installRx = null; }
         if (web != null) {
             web.loadUrl("about:blank");
             web.destroy();
