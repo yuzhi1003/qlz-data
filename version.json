@@ -1,6 +1,6 @@
 {
- "version": "1.9.8.4",
- "code": 19,
- "apk": "https://yuzhi1003.github.io/qlz-data/qinghuan-1.9.8.4.apk",
- "note": "界面重制：顶栏、底部签条、名录双列、题记狭框"
+ "version": "1.9.8.5",
+ "code": 20,
+ "apk": "https://yuzhi1003.github.io/qlz-data/qinghuan-1.9.8.5.apk",
+ "note": "包内直接下载并唤起系统安装，不跳浏览器"
 }
