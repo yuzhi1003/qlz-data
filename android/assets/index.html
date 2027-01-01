@@ -1,379 +1,298 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2ecdf">
 <title>清欢</title>
 <style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --cream:#fbf4e8; --card:#fffaf2;
-  --ink:#3b3128; --ink2:#7e6d5c; --ink3:#a89783;
-  --zhu:#b4573f; --tea:#c08a4e;
-  --line:rgba(150,120,90,.18);
+  --paper:#f8f1e4; --paper2:#fdf9f1;
+  --ink:#3b3128; --ink2:#6b5e4e; --ink3:#a4957f;
+  --line:rgba(150,120,90,.22);
+  --zhu:#a8492f; --zhu2:rgba(168,73,47,.1);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%}
+html,body{height:100%}
 body{
-  background:radial-gradient(130% 80% at 50% 0%,#fffaf1 0%,#fbf4e8 45%,#f4e8d6 100%) fixed;
+  background:var(--paper);
   color:var(--ink);
   font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong",serif;
-  font-size:16px;line-height:2.05;letter-spacing:.015em;-webkit-font-smoothing:antialiased;
+  font-size:16px;line-height:1.95;
+  overflow-x:hidden;
 }
 body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.35'/></svg>");
-  opacity:.06;mix-blend-mode:multiply;
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,transparent 0 31px,rgba(160,130,95,.055) 31px 32px);
 }
-#app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:22px 0 60px}
+.wrap{position:relative;max-width:520px;margin:0 auto;padding:0 26px 96px;min-height:100%;
+  display:flex;flex-direction:column}
+.head{display:flex;align-items:flex-start;justify-content:space-between;padding:30px 0 0}
+.head .n{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:20px;letter-spacing:.42em;color:#4a3d30}
+.head .d{font-size:11.5px;letter-spacing:.16em;color:var(--ink3);text-align:right;line-height:1.9}
+.kai{font-family:"Kaiti SC","STKaiti","KaiTi",serif}
 
-/* 信笺 */
-.letter{
-  position:relative;padding:38px 30px 30px;
-  background:linear-gradient(180deg,#fffbf3,#fdf6ea 60%,#fbf2e3);
-  box-shadow:0 1px 3px rgba(140,105,70,.08),0 18px 40px rgba(140,105,70,.08);
-  border-radius:3px;
-  background-image:repeating-linear-gradient(90deg,transparent 0 31px,rgba(160,130,95,.07) 31px 32px);
-}
-.letter::before,.letter::after{
-  content:"";position:absolute;left:12px;right:12px;height:1px;background:rgba(160,130,95,.16);
-}
-.letter::before{top:14px} .letter::after{bottom:14px}
+/* ---------- 今日 ---------- */
+.poem{margin:0}
+.today .poem{margin-top:15vh}
+.poem .l{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:25px;line-height:1.85;letter-spacing:.1em;color:#332a22}
+.poem .s{margin-top:14px;font-size:12.5px;letter-spacing:.14em;color:var(--ink3)}
+.poem .s b{font-weight:400;color:#8d3c28}
 
-/* 信头 */
-.lh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
-.lz{
-  font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:21px;letter-spacing:.34em;color:#463a2e;
-}
-.ld{font-size:11.5px;color:var(--ink3);letter-spacing:.18em;text-align:right;line-height:1.7}
+.today{flex:1;display:flex;flex-direction:column;padding:26px 0 34px}
+.today .wbox{margin-top:9vh}
+main{flex:1;display:flex;flex-direction:column}
 
-/* 题记 */
-.motto{display:flex;justify-content:center;padding:4px 0 30px}
-.motto .frame{
-  writing-mode:vertical-rl;display:flex;flex-direction:column;gap:1em;
-  padding:26px 22px;border-radius:6px;
-  background:rgba(255,252,245,.55);
-  box-shadow:inset 0 0 0 1px rgba(192,138,78,.22);
-}
-.motto .c{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:29px;letter-spacing:.32em;text-align:center;color:#3e3228}
-.motto .c.sub{font-size:17px;letter-spacing:.30em;color:#8e7d69}
+.wbox{margin-top:40px}
+.wbox .lb{font-size:12px;letter-spacing:.2em;color:var(--ink3);margin-bottom:10px}
+.wline{border:0;border-bottom:1px solid var(--line);background:none;width:100%;
+  font-family:inherit;font-size:19px;color:var(--ink);padding:6px 2px 8px;letter-spacing:.06em;outline:none}
+.wline::placeholder{color:#bcab93}
+.wline:focus{border-bottom-color:rgba(168,73,47,.45)}
+.wsent{margin-top:18px;font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:21px;color:#332a22;letter-spacing:.08em}
+.wsent .t{display:block;font-family:inherit;font-family:"Songti SC",serif;font-size:11.5px;letter-spacing:.16em;color:var(--ink3);margin-top:8px}
 
-/* 段落标题 */
-.sec{margin:0 0 26px}
-.sec h2{
-  font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:15px;font-weight:400;
-  letter-spacing:.4em;color:#8e7d69;margin:0 0 12px;position:relative;padding-left:14px;
-}
-.sec h2::before{
-  content:"";position:absolute;left:0;top:52%;width:5px;height:5px;border-radius:50%;
-  background:var(--zhu);opacity:.7;transform:translateY(-50%);
-}
+/* ---------- 往笺 ---------- */
+.list{margin-top:34px}
+.item{padding:20px 0 18px;border-bottom:1px dotted var(--line)}
+.item .d{font-size:11.5px;letter-spacing:.16em;color:var(--ink3);margin-bottom:6px}
+.item .t{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:20px;letter-spacing:.06em;color:#332a22}
+.recent{margin-top:auto;padding-top:16px;border-top:1px dotted var(--line);
+  font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:17px;color:#6b5e4e;letter-spacing:.05em;line-height:1.9}
+.recent .w{display:block;font-family:"Songti SC",serif;font-size:11px;letter-spacing:.16em;color:var(--ink3);margin-bottom:6px}
+.foot{margin-top:16px;padding-top:0;font-size:11.5px;letter-spacing:.16em;color:var(--ink3)}
+.lhead{margin-top:30px;font-size:11.5px;letter-spacing:.16em;color:var(--ink3);padding-bottom:14px;border-bottom:1px solid var(--line)}
+.empty2{margin-top:38vh;text-align:center;font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:20px;letter-spacing:.16em;color:#4a3d30;line-height:2.4}
+.empty2 span{display:block;margin-top:10px;font-family:"Songti SC",serif;font-size:12.5px;letter-spacing:.12em;color:var(--ink3)}
+.empty{margin-top:40px;font-size:13.5px;color:var(--ink3);letter-spacing:.08em;line-height:2.1}
 
-/* 名录：像信末署名 */
-.names{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
-.nm{padding:7px 0 6px;border-bottom:1px dotted rgba(150,120,90,.22);min-width:0}
-.nm .a{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:16px;color:#41362b;letter-spacing:.06em}
-.nm .a i{font-style:normal;color:var(--zhu);font-size:10px;margin-left:3px}
-.nm .b{display:block;font-size:11.5px;color:var(--ink3);line-height:1.6;margin-top:1px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nm.off{opacity:.45}
+/* ---------- 诗课 ---------- */
+.verse{margin-top:30px;font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:18.5px;line-height:2.5;letter-spacing:.04em;color:#332a22}
+.verse .q{display:block}
+.verse .q.cur{background:rgba(168,73,47,.07);box-shadow:6px 0 0 rgba(168,73,47,.07),-6px 0 0 rgba(168,73,47,.07)}
+.ana{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);
+  font-size:14.5px;line-height:2.1;color:var(--ink2);letter-spacing:.04em}
+.ana .h{display:block;font-size:12px;letter-spacing:.28em;color:var(--ink3);margin-bottom:12px}
+.pick{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{appearance:none;background:none;border:1px solid rgba(168,73,47,.45);color:#8d3c28;
+  border-radius:3px;padding:8px 18px;font-family:inherit;font-size:13px;letter-spacing:.18em;cursor:pointer}
+.btn:active{background:var(--zhu2)}
+.btn.q{border-color:var(--line);color:var(--ink2)}
 
-/* 公告：像信里的几段 */
-.note{padding:14px 0 4px;border-bottom:1px dotted rgba(150,120,90,.18);cursor:pointer}
-.note:last-child{border-bottom:0}
-.note .nt{display:flex;align-items:baseline;gap:8px;margin-bottom:5px}
-.note .nt b{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-weight:400;font-size:17px;color:#3e3228;letter-spacing:.05em}
-.note .nt span{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:.1em}
-.note .nb{font-size:15px;color:#443a30;white-space:pre-wrap;line-height:1.95}
-.note .nb.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.att{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#9a7b52;border-bottom:1px dotted rgba(154,123,82,.5);padding-bottom:2px;margin-top:8px}
-.att::before{content:"▸";font-size:10px}
-.note img{width:100%;border-radius:4px;margin-top:10px;display:block}
-
-/* 落款 */
-.sign{
-  margin-top:34px;text-align:right;font-family:"Kaiti SC","STKaiti","KaiTi",serif;
-  font-size:15px;letter-spacing:.16em;color:#5b4c3d;position:relative;
-}
-.sign .stamp{
-  display:inline-block;vertical-align:2px;margin-left:8px;width:26px;height:26px;border-radius:4px;
-  background:var(--zhu);color:#fff8ec;font-size:12px;line-height:26px;text-align:center;
-  letter-spacing:0;opacity:.9;box-shadow:0 3px 8px rgba(180,87,63,.22);
-}
-.flinks{margin-top:26px;display:flex;gap:18px;justify-content:center;font-size:11px;letter-spacing:.16em;color:var(--ink3)}
-.flinks a{color:var(--ink3);text-decoration:none;border-bottom:1px solid rgba(150,120,90,.3);padding-bottom:1px}
-
-/* 笔墨页 */
-.card{background:none;border:0;border-top:1px dashed rgba(160,130,95,.38);border-radius:0;padding:18px 0 14px;margin:0;
-  box-shadow:inset 0 0 0 1px var(--line)}
-.card:first-of-type{border-top:0;padding-top:6px}
-.card .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
-.card .hd .t{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:17px;color:#3e3228}
-.card .hd .tm{margin-left:auto;font-size:11px;color:var(--ink3);letter-spacing:.1em}
-.small{font-size:12px;color:var(--ink2);line-height:1.8}
-.btn{
-  appearance:none;border:1px solid rgba(150,70,45,.5);background:transparent;color:#8d3c28;
-  border-radius:3px;padding:8px 20px;font-family:inherit;font-size:13.5px;letter-spacing:.22em;
-  cursor:pointer;transition:.2s}
-.btn:active{background:rgba(150,70,45,.08)}
-.btn:active{transform:translateY(1px)}
-.btn.ghost{color:#7a6a56;border-color:rgba(150,120,90,.4)}
-.btn[disabled]{opacity:.4}
-input,select,textarea{background:rgba(255,253,247,.6);border:1px solid rgba(160,130,95,.3);border-radius:4px}
-textarea,input[type=text],input[type=password],select{
-  width:100%;font-family:inherit;font-size:15px;color:var(--ink);
-  background:rgba(255,253,247,.7);border:0;border-radius:8px;padding:11px 13px;
-  box-shadow:inset 0 0 0 1px rgba(150,120,90,.22);outline:none;
-}
-textarea{min-height:84px;resize:vertical;line-height:1.9}
-input:focus,textarea:focus,select:focus{box-shadow:inset 0 0 0 1px rgba(180,87,63,.45)}
-select{flex:1;appearance:none}
-.row{display:flex;align-items:center;gap:10px;margin:10px 0}
-.row label{flex:0 0 64px;font-size:12px;color:var(--ink3);letter-spacing:.14em}
-
-#toast{
-  position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(10px);
-  background:rgba(58,47,38,.95);color:#fdf4e6;font-size:13px;letter-spacing:.06em;
-  padding:10px 20px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;
-  z-index:9;max-width:80vw;text-align:center;
-}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.view{animation:in .4s cubic-bezier(.2,.7,.3,1) both}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* ---------- 底栏 ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(248,241,228,0),rgba(248,241,228,.96) 42%);
+  padding:18px 0 max(14px,env(safe-area-inset-bottom));z-index:9}
+.nav .in{max-width:520px;margin:0 auto;display:flex;justify-content:center;gap:34px}
+.nav a{font-family:"Kaiti SC","STKaiti","KaiTi",serif;font-size:15px;letter-spacing:.24em;
+  color:var(--ink3);text-decoration:none;padding:6px 2px;position:relative}
+.nav a.on{color:#8d3c28}
+.nav a.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:-2px;width:14px;height:1px;background:rgba(168,73,47,.6)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,8px);opacity:0;
+  background:rgba(59,49,40,.9);color:#fdf8ee;font-size:13px;letter-spacing:.1em;
+  padding:9px 18px;border-radius:999px;pointer-events:none;transition:.28s;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view{animation:fin .45s ease both}
 </style>
 </head>
 <body>
-<div id="app"><main id="view" class="view"></main></div>
-<div id="toast"></div>
+<div class="wrap">
+  <div class="head">
+    <div class="n">清欢</div>
+    <div class="d" id="date"></div>
+  </div>
+  <main id="view" class="view"></main>
+</div>
+<div class="nav"><div class="in">
+  <a href="javascript:;" data-t="today">今日</a>
+  <a href="javascript:;" data-t="past">往笺</a>
+  <a href="javascript:;" data-t="poem">诗课</a>
+</div></div>
+<div class="toast" id="toast"></div>
 <script>
-const CFG={
-  owner:'yuzhi1003', repo:'qlz-data', path:'qinghuan.json', branch:'main',
-  pages:'https://yuzhi1003.github.io/qlz-data/',
-  cdn:'https://cdn.jsdelivr.net/gh/yuzhi1003/qlz-data@main/',
-  api:'https://api.github.com/repos/yuzhi1003/qlz-data/'
-};
-const TABS=[['home','卷首'],['people','名录'],['notice','公告'],['chain','接龙'],['feed','花繁'],['vote','议'],['me','我']];
-const S={d:null,me:localStorage.getItem('qh_me')||'',tab:'home',err:'',open:{} };
+/* ================= 数据 ================= */
+const POEMS=[
+ {ti:"浣溪沙",zuo:"晏殊",ju:"无可奈何花落去，似曾相识燕归来。小园香径独徘徊。",
+  quan:["一曲新词酒一杯，去年天气旧亭台。夕阳西下几时回？","无可奈何花落去，似曾相识燕归来。小园香径独徘徊。"],
+  ana:"词以亭台如旧起笔，而人事已非。花落不可挽，燕归似相识，一往一复之间，光阴无声流过。末句独步香径，不着一字感慨，而怅惘自深。"},
+ {ti:"浣溪沙",zuo:"秦观",ju:"自在飞花轻似梦，无边丝雨细如愁。",
+  quan:["漠漠轻寒上小楼，晓阴无赖似穷秋。淡烟流水画屏幽。","自在飞花轻似梦，无边丝雨细如愁。宝帘闲挂小银钩。"],
+  ana:"轻寒上小楼，是春而似秋，境已先愁。飞花以梦为喻，丝雨以愁为喻，虚者反实，实者反虚，故其愁轻而不断，细而不绝。帘挂银钩，人静昼长，愁亦无声。"},
+ {ti:"浣溪沙",zuo:"苏轼",ju:"人间有味是清欢。",
+  quan:["细雨斜风作晓寒，淡烟疏柳媚晴滩。入淮清洛渐漫漫。","雪沫乳花浮午盏，蓼茸蒿笋试春盘。人间有味是清欢。"],
+  ana:"晓寒细雨，疏柳晴滩，皆寻常物色，而笔致从容。乳花浮盏，蒿笋试盘，所嗜者不过清味。末句一语收束，把一世滋味都归在这两个字上，淡而不薄，简而有韵。"},
+ {ti:"如梦令",zuo:"李清照",ju:"争渡，争渡，惊起一滩鸥鹭。",
+  quan:["常记溪亭日暮，沉醉不知归路。","兴尽晚回舟，误入藕花深处。","争渡，争渡，惊起一滩鸥鹭。"],
+  ana:"全篇只记一日之暮，而兴致淋漓。误入藕花，是迷途亦是佳境；争渡两声，急促如闻。鸥鹭惊起，一滩皆动，收得忽然，而少年心气尽在其中。"},
+ {ti:"苏幕遮",zuo:"周邦彦",ju:"叶上初阳干宿雨，水面清圆，一一风荷举。",
+  quan:["燎沉香，消溽暑。鸟雀呼晴，侵晓窥檐语。","叶上初阳干宿雨，水面清圆，一一风荷举。"],
+  ana:"上片写晓，鸟雀先觉晴意，檐间私语，声在笔先。宿雨初干，荷叶承光，清圆如拭，一「举」字而风神全出。物态之工，正不碍其清。"},
+ {ti:"醉花阴",zuo:"李清照",ju:"莫道不销魂，帘卷西风，人比黄花瘦。",
+  quan:["薄雾浓云愁永昼，瑞脑销金兽。佳节又重阳，玉枕纱厨，半夜凉初透。","东篱把酒黄昏后，有暗香盈袖。莫道不销魂，帘卷西风，人比黄花瘦。"],
+  ana:"雾浓云薄，昼长难遣，先以境写愁。重阳独酌，暗香在袖，是自持亦是自伤。西风卷帘，人瘦于花，比而无痕，遂成千古之句。"},
+ {ti:"蝶恋花",zuo:"晏几道",ju:"衣上酒痕诗里字，点点行行，总是凄凉意。",
+  quan:["醉别西楼醒不记，春梦秋云，聚散真容易。斜月半窗还少睡，画屏闲展吴山翠。","衣上酒痕诗里字，点点行行，总是凄凉意。红烛自怜无好计，夜寒空替人垂泪。"],
+  ana:"起句便说「醒不记」，是醉中别，亦是梦中别。酒痕诗字，本无情之物，而一经点缀，皆成凄凉。末托红烛垂泪，替人二字，怨而不怒。"},
+ {ti:"鹧鸪天",zuo:"姜夔",ju:"春未绿，鬓先丝，人间别久不成悲。",
+  quan:["肥水东流无尽期，当初不合种相思。梦中未比丹青见，暗里忽惊山鸟啼。","春未绿，鬓先丝，人间别久不成悲。谁教岁岁红莲夜，两处沉吟各自知。"],
+  ana:"肥水东流，相思无已，悔自当初种得。梦中容颜不及画中清楚，是梦亦渐淡矣。「别久不成悲」五字最沉，非无悲，悲已钝而入骨。"},
+ {ti:"山园小梅",zuo:"林逋",ju:"疏影横斜水清浅，暗香浮动月黄昏。",
+  quan:["众芳摇落独暄妍，占尽风情向小园。","疏影横斜水清浅，暗香浮动月黄昏。","霜禽欲下先偷眼，粉蝶如知合断魂。"],
+  ana:"写梅不写其色，只取影与香。水清浅而影斜，月黄昏而香浮，二句皆在若有若无之间，故梅之清绝自见。林逋终身不娶，以梅为妻，此诗所以能尽梅之幽。"},
+ {ti:"卜算子",zuo:"苏轼",ju:"拣尽寒枝不肯栖，寂寞沙洲冷。",
+  quan:["缺月挂疏桐，漏断人初静。谁见幽人独往来，缥缈孤鸿影。","惊起却回头，有恨无人省。拣尽寒枝不肯栖，寂寞沙洲冷。"],
+  ana:"缺月疏桐，境极清冷；孤鸿缥缈，人即鸿也。惊起回头，是有所待而不肯苟安。拣尽寒枝四字，写尽不肯；沙洲之冷，则自择之冷，非人所迫。"},
+ {ti:"一剪梅",zuo:"蒋捷",ju:"流光容易把人抛，红了樱桃，绿了芭蕉。",
+  quan:["一片春愁待酒浇。江上舟摇，楼上帘招。秋娘渡与泰娘桥，风又飘飘，雨又萧萧。","何日归家洗客袍？银字笙调，心字香烧。流光容易把人抛，红了樱桃，绿了芭蕉。"],
+  ana:"舟摇帘招，飘风潇雨，一路皆客愁。「流光把人抛」一句，本无可说，而以樱桃芭蕉之红绿承之，遂使无形之岁月，有着色可指。"},
+ {ti:"滁州西涧",zuo:"韦应物",ju:"春潮带雨晚来急，野渡无人舟自横。",
+  quan:["独怜幽草涧边生，上有黄鹂深树鸣。","春潮带雨晚来急，野渡无人舟自横。"],
+  ana:"幽草黄鹂，一静一动，皆在涧边。晚潮带雨，势忽急矣，而野渡无人，一舟自横，急处偏以闲笔收之。其闲非无事之闲，是无所求之闲。"}
+];
+const CN=["","一","二","三","四","五","六","七","八","九","十","十一","十二"];
+const CND=["","一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十","三十一"];
 
-const $=s=>document.querySelector(s);
-const esc=t=>(t==null?'':String(t)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const e2=(t)=>{const d=new Date(t||0);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
-const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'方才';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return e2(t)};
-function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
-function me(){return (S.d?.members||[]).find(m=>m.id===S.me)||null}
-
-function withTimeout(ms){
-  const c=new AbortController();
-  const t=setTimeout(()=>c.abort(),ms);
-  return {signal:c.signal,clear:()=>clearTimeout(t)};
+/* ================= 状态 ================= */
+const S={tab:'today',draft:''};
+const K='qh2_notes';
+function notes(){ try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return []} }
+function saveNotes(a){ localStorage.setItem(K,JSON.stringify(a)) }
+function todayKey(){ const t=new Date(); return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate() }
+function poemOfDay(){
+  const t=new Date();
+  const n=Math.floor((t-new Date(t.getFullYear(),0,0))/864e5);
+  return POEMS[n%POEMS.length];
 }
-async function loadData(){
-  // 先读随包带的那份（秒开），再读云端（求新）
-  const urls=[CFG.path, CFG.pages+CFG.path+'?t='+Date.now(), CFG.cdn+CFG.path, CFG.api+'contents/'+CFG.path];
-  for(const u of urls){
-    const w=withTimeout(6000);
-    try{
-      const r=await fetch(u,{signal:w.signal,cache:'no-cache'});
-      if(!r.ok) continue;
-      const txt=await r.text();
-      if(txt.trim().startsWith('{')) { const j=JSON.parse(txt); if(j.members) return j; }
-      // Contents API
-      const j=JSON.parse(txt);
-      if(j.content) return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));
-    }catch(e){}
-    finally{ w.clear(); }
+const JIEQI=[[1,5,'小寒'],[1,20,'大寒'],[2,4,'立春'],[2,19,'雨水'],[3,5,'惊蛰'],[3,20,'春分'],
+[4,5,'清明'],[4,20,'谷雨'],[5,5,'立夏'],[5,21,'小满'],[6,5,'芒种'],[6,21,'夏至'],[7,7,'小暑'],
+[7,23,'大寒'],[8,7,'立秋'],[8,23,'处暑'],[9,7,'白露'],[9,23,'秋分'],[10,8,'寒露'],[10,23,'霜降'],
+[11,7,'立冬'],[11,22,'小雪'],[12,7,'大雪'],[12,22,'冬至']];
+JIEQI[13][2]='大暑';
+function jieqiText(){
+  const t=new Date(); const y=t.getFullYear(); const d0=new Date(y,t.getMonth(),t.getDate());
+  let nx=null, dd=0;
+  for(const [m,d,n] of JIEQI){
+    const dt=new Date(y,m-1,d); const diff=Math.round((dt-d0)/864e5);
+    if(diff>=0){ nx=n; dd=diff; break }
   }
-  return null;
+  if(!nx){ nx='立春'; dd=Math.round((new Date(y+1,0,5)-d0)/864e5) }
+  if(dd===0) return nx+' 今日';
+  return nx+' 尚 '+(dd<10?CND[dd]:dd)+' 日';
 }
+function dateText(){
+  const t=new Date();
+  const wk=['日','一','二','三','四','五','六'][t.getDay()];
+  return `${t.getFullYear()}年${CN[t.getMonth()+1]}月${CND[t.getDate()]}日<br>星期${wk} · ${jieqiText()}`;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function $(q){return document.querySelector(q)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600)}
 
-/* ---------- 写云端 ---------- */
-async function save(mut,label){
-  const token=localStorage.getItem('qh_token');
-  if(!token) throw new Error('先在「我」里填写入令牌');
-  const g=await fetch(CFG.api+'contents/'+CFG.path,{headers:{Authorization:'Bearer '+token,'Accept':'application/vnd.github+json'}});
-  if(!g.ok) throw new Error('读不到云端（令牌或网络）');
-  const gj=await g.json();
-  const fresh=JSON.parse(decodeURIComponent(escape(atob(gj.content.replace(/\s/g,'')))));
-  mut(fresh); fresh.updatedAt=Date.now();
-  const s=JSON.stringify(fresh);
-  const b64=btoa(unescape(encodeURIComponent(s)));
-  const p=await fetch(CFG.api+'contents/'+CFG.path,{
-    method:'PUT',
-    headers:{Authorization:'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
-    body:JSON.stringify({message:'清欢：'+(label||'更新'),content:b64,sha:gj.sha,branch:CFG.branch})
-  });
-  if(!p.ok) throw new Error('写不进去（'+(await p.text()).slice(0,80)+'）');
-  return fresh;
-}
-async function act(fn,label,okMsg){
-  try{
-    const fresh=await save(fn,label);
-    S.d=fresh; render(); toast(okMsg||'已记入');
-  }catch(e){ toast(e.message||'没能写进去') }
-}
-
-/* ---------- 渲染 ---------- */
-const CN_NUM=['','一','二','三','四','五','六','七','八','九','十'];
-function yue(){
-  const t=new Date(), m=t.getMonth()+1, d=t.getDate();
-  return `丁未年 · ${m<=10?'':''}${CN_NUM[m]||m}月${CN_NUM[d]||d}日`;
-}
-function viewLetter(){
-  const d=S.d, mm=me();
-  const ms=d.members||[];
-  const ns=[...(d.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.time-a.time);
-  return `<div class="letter">
-    <div class="lh">
-      <div class="lz">清欢</div>
-      <div class="ld">${yue()}<br>人间有味是清欢</div>
+/* ================= 视图 ================= */
+function vToday(){
+  const p=poemOfDay(); const mine=notes().filter(n=>n.d===todayKey())[0];
+  return `
+  <div class="today">
+    <div class="poem">
+      <div class="l kai">${esc(p.ju)}</div>
+      <div class="s"><b>${esc(p.ti)}</b> · ${esc(p.zuo)}</div>
     </div>
-
-    <div class="motto"><div class="frame">
-      <div class="c sub">丁未岁</div>
-      <div class="c">余梦清欢</div>
-      <div class="c sub">凡过往，尽了了</div>
-    </div></div>
-
-    <section class="sec">
-      <h2>名录</h2>
-      <div class="names">${ms.map(m=>`
-        <div class="nm ${m.id===S.me?'on':''}">
-          <span class="a">${esc(m.name)}${m.role==='developer'?'<i>◈</i>':''}</span>
-          <span class="b">${esc(m.sig||'—')}</span>
-        </div>`).join('')}</div>
-    </section>
-
-    <section class="sec">
-      <h2>公告</h2>
-      ${ns.length?ns.map(n=>{
-        const open=!!S.open['n'+n.id];
-        return `<div class="note" data-open="n${n.id}">
-          <div class="nt"><b>${esc(n.title)}</b><span>${e2(n.time)}</span></div>
-          <div class="nb ${open?'':'clip'}">${esc(n.body)}</div>
-          ${(n.imgs||[]).length?`<div class="att" data-img="n${n.id}">附图 ${n.imgs.length} 张 · 点开</div>`:''}
-          ${S.open['n'+n.id+'img']?(n.imgs||[]).map(i=>`<img src="${i}" alt="">`).join(''):''}
-        </div>`}).join(''):'<div class="small">榜上还是空的。</div>'}
-    </section>
-
-    <div class="sign">${mm?esc(mm.name)+' 谨识':'谨识'} <span class="stamp">清欢</span></div>
-    <div class="flinks"><a href="javascript:;" id="toTools">笔墨</a><a href="javascript:;" id="verLink">${curVersion()?'v'+curVersion():'网页'}</a></div>
+    <div class="wbox">
+      <div class="lb">今日一句</div>
+      ${mine?`<div class="wsent">${esc(mine.t)}<span class="t">已收进今日 · 点此改写</span></div>`
+      :`<input class="wline" id="wl" placeholder="写一句，只留给自己" value="${esc(S.draft)}">`}
+    </div>
+    ${recentText()}
+    <div class="foot">${footText()}</div>
   </div>`;
 }
-function viewTools(){
-  const ms=S.d.members||[], mm=me();
-  const token=localStorage.getItem('qh_token')?'已存':'未填';
-  return `<div class="letter">
-    <div class="lh"><div class="lz">笔墨</div><div class="ld">只写给自己看<br>${yue()}</div></div>
-
-    <div class="card">
-      <div class="hd"><span class="t">我是谁</span><span class="tm">${mm?esc(mm.name):'未认领'}</span></div>
-      <div class="row"><label>名录</label>
-        <select id="meSel">
-          <option value="">— 选自己 —</option>
-          ${ms.map(m=>`<option value="${m.id}" ${m.id===S.me?'selected':''}>${esc(m.name)}</option>`).join('')}
-        </select>
-      </div>
-      <div class="small">认下来，落款才是你自己的名字。</div>
-    </div>
-
-    <div class="card">
-      <div class="hd"><span class="t">令牌</span><span class="tm">${token}</span></div>
-      <input id="tk" type="password" placeholder="github_pat_…">
-      <div style="display:flex;gap:8px;margin-top:9px">
-        <button class="btn" id="tkGo">存下</button>
-        <button class="btn ghost" id="tkDel">抹去</button>
-      </div>
-      <div class="small" style="margin-top:9px">只存本机，不上传。没有令牌也能读，只是写不进。</div>
-    </div>
-
-    <div class="card">
-      <div class="hd"><span class="t">张榜</span></div>
-      <input id="ntT" type="text" placeholder="题" style="margin-bottom:8px">
-      <textarea id="ntB" placeholder="话"></textarea>
-      <div style="text-align:right;margin-top:9px"><button class="btn" id="ntGo">贴上去</button></div>
-    </div>
-
-    <div class="card">
-      <div class="hd"><span class="t">版本</span><span class="tm" id="verNow">${curVersion()?'v'+curVersion():'网页版'}</span></div>
-      <div class="small" id="updMsg">点一下，看看云端有没有新的一页。</div>
-      <div style="text-align:right;margin-top:9px"><button class="btn" id="updGo">检查更新</button></div>
-    </div>
-
-    <div class="flinks"><a href="javascript:;" id="toLetter">回信</a></div>
+function recentText(){
+  const a=notes(); const k=todayKey();
+  const last=a.filter(n=>n.d!==k).sort((x,y)=>y.tm-x.tm)[0];
+  if(!last) return '';
+  const d=new Date(last.d.replace(/-/g,'/'));
+  const days=Math.round((new Date()-d)/864e5);
+  const when=days<=0?'今日':days===1?'昨日':days+' 日前';
+  return `<div class="recent"><span class="w">${when}</span>${esc(last.t)}</div>`;
+}
+function footText(){
+  const a=notes(); if(!a.length) return '这是第一笺。';
+  let streak=0; const t=new Date();
+  for(let i=0;i<400;i++){
+    const dd=new Date(t.getTime()-i*864e5); const k=dd.getFullYear()+'-'+(dd.getMonth()+1)+'-'+dd.getDate();
+    if(a.some(n=>n.d===k)) streak++; else if(i>0) break;
+  }
+  return `已记 ${a.length} 笺 · 连着 ${streak} 日`;
+}
+function vPast(){
+  const a=notes().slice().sort((x,y)=>y.tm-x.tm).slice(0,60);
+  if(!a.length) return `<div class="empty2">还没有一笺<br><span>今日写成的那一句，会落到这里来</span></div>`;
+  const first=a[a.length-1], last=a[0];
+  const fd=first.d.split('-'), ld=last.d.split('-');
+  return `<div class="lhead">共 ${a.length} 笺 · ${CN[+fd[1]]}月${CND[+fd[2]]}日起</div>
+  <div class="list">${a.map(n=>{
+    const [y,m,d]=n.d.split('-');
+    return `<div class="item"><div class="d">${y} · ${CN[+m]}月${CND[+d]}日</div>
+      <div class="t">${esc(n.t)}</div></div>`}).join('')}</div>`;
+}
+function vPoem(){
+  const p=poemOfDay();
+  return `
+  <div class="verse">${p.quan.map((q,i)=>q.split('。').filter(Boolean).map(s=>{
+      const cur=p.ju.split('。').filter(Boolean).some(x=>s.includes(x.replace(/[，。]/g,'').slice(0,5)));
+      return `<span class="q ${cur?'cur':''}">${esc(s)}。</span>`}).join('')).join('')}</div>
+  <div class="ana"><span class="h">— 析 —</span>${esc(p.ana)}</div>
+  <div class="pick">
+    <button class="btn" id="copy">抄入今日</button>
+    <button class="btn q" id="next">看另一首</button>
   </div>`;
 }
 function render(){
-  const v=$('#view');
-  if(!v) return;
-  if(S.err){ v.innerHTML=`<div class="letter"><div class="small">云端暂时连不上，先读手里的这一页。<br>${esc(S.err)}</div>
-    <div class="flinks"><a href="javascript:;" onclick="location.reload()">再试</a></div></div>`; return }
-  if(!S.d){ v.innerHTML=`<div class="letter"><div class="small">正在展信…</div></div>`; return }
+  const v=$('#view'); const html=S.tab==='today'?vToday():S.tab==='past'?vPast():vPoem();
   v.classList.remove('view'); void v.offsetWidth; v.classList.add('view');
-  v.innerHTML=S.sheet==='tools'?viewTools():viewLetter();
+  v.innerHTML=html;
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===S.tab));
   bind();
 }
-
-const NATIVE=(()=>{try{return window.QLZNative||null}catch(e){return null}})();
-function curVersion(){ try{ const s=NATIVE&&NATIVE.version?NATIVE.version():''; const v=String(s||'').split('|')[0]; return v&&v!=='null'?v:''; }catch(e){ return ''; } }
-function cmpVer(a,b){
-  const pa=String(a).split('.').map(n=>parseInt(n,10)||0), pb=String(b).split('.').map(n=>parseInt(n,10)||0);
-  for(let i=0;i<Math.max(pa.length,pb.length);i++){ const x=pa[i]||0,y=pb[i]||0; if(x!==y) return x>y?1:-1; }
-  return 0;
-}
-async function checkUpdate(){
-  const msg=$('#updMsg'), btn=$('#updGo'); if(!btn) return;
-  btn.disabled=true; btn.textContent='问着…'; msg.textContent='正在问云端最新一版。';
-  let ver='', apkUrl='', note='';
-  for(const u of ['version.json','https://yuzhi1003.github.io/qlz-data/version.json','https://cdn.jsdelivr.net/gh/yuzhi1003/qlz-data@main/version.json']){
-    try{ const w=withTimeout(8000); const r=await fetch(u,{signal:w.signal}); w.clear(); if(!r.ok) continue;
-      const j=await r.json(); if(j&&j.version){ ver=String(j.version); apkUrl=j.apk||''; note=j.note||''; break; } }catch(e){}
-  }
-  btn.disabled=false;
-  if(!ver){ btn.textContent='检查更新'; msg.textContent='问不到云端，等网好些再试。'; return; }
-  const cur=curVersion();
-  const fresh=cur? cmpVer(ver,cur)>0 : true;
-  if(!fresh){ btn.textContent='已是最新'; msg.textContent='已是最新（v'+cur+'）。'; setTimeout(()=>{btn.textContent='检查更新'},1800); return; }
-  msg.textContent='云端有新的一页：v'+ver+'。'+(note?'这一版：'+note:'');
-  btn.textContent='更新到 v'+ver;
-  btn.onclick=()=>{
-    const url=apkUrl||('https://yuzhi1003.github.io/qlz-data/qinghuan-'+ver+'.apk');
-    msg.textContent='正在取，取到会请你确认安装。';
-    if(NATIVE&&NATIVE.installApk) NATIVE.installApk(url); else location.href=url;
-  };
-}
 function bind(){
-  const toTools=$('#toTools'); if(toTools) toTools.onclick=()=>{S.sheet='tools';render()};
-  const toLetter=$('#toLetter'); if(toLetter) toLetter.onclick=()=>{S.sheet='';render()};
-  const verLink=$('#verLink'); if(verLink) verLink.onclick=()=>{S.sheet='tools';render();setTimeout(()=>{const b=$('#updGo'); if(b) b.click()},120)};
-  document.querySelectorAll('[data-open]').forEach(c=>c.onclick=e=>{
-    if(e.target.closest('a,button,img'))return;
-    const k=c.dataset.open; S.open[k]=!S.open[k]; render();
-  });
-  document.querySelectorAll('[data-img]').forEach(a=>a.onclick=e=>{e.stopPropagation(); const k=a.dataset.img; S.open[k+'img']=!S.open[k+'img']; render();});
-  const meSel=$('#meSel'); if(meSel) meSel.onchange=()=>{S.me=meSel.value;localStorage.setItem('qh_me',S.me);render();toast(S.me?'认下了':'已放下')};
-  const tkGo=$('#tkGo'); if(tkGo) tkGo.onclick=()=>{const v=$('#tk').value.trim();if(!v)return toast('空着呢');localStorage.setItem('qh_token',v);toast('令牌存好了');render()};
-  const tkDel=$('#tkDel'); if(tkDel) tkDel.onclick=()=>{localStorage.removeItem('qh_token');toast('已抹去');render()};
-  const updGo=$('#updGo'); if(updGo) updGo.onclick=checkUpdate;
-  const ntGo=$('#ntGo'); if(ntGo) ntGo.onclick=()=>{
-    const t=$('#ntT').value.trim(), b=$('#ntB').value.trim();
-    if(!t||!b) return toast('题与话都要有');
-    act(d=>{(d.notices=d.notices||[]).unshift({id:'n'+Date.now(),title:t,body:b,time:Date.now(),pinned:false,imgs:[]})},'张榜','贴上了');
+  const wl=$('#wl');
+  if(wl){
+    wl.oninput=()=>{S.draft=wl.value};
+    wl.onkeydown=e=>{ if(e.key==='Enter'){ wl.blur(); saveWord(wl.value) } };
+    wl.onblur=()=>{ if((wl.value||'').trim()) saveWord(wl.value) };
+    setTimeout(()=>{ if(S.draft) wl.focus() },200);
+  }
+  const ws=document.querySelector('.wsent');
+  if(ws) ws.onclick=()=>{
+    const a=notes(); const i=a.findIndex(n=>n.d===todayKey());
+    if(i>-1){ S.draft=a[i].t; a.splice(i,1); saveNotes(a); render() }
   };
+  const cp=$('#copy'); if(cp) cp.onclick=()=>{ saveWord(poemOfDay().ju,true) };
+  const nx=$('#next'); if(nx) nx.onclick=()=>{
+    S.pi=((S.pi===undefined?POEMS.indexOf(poemOfDay()):S.pi)+1)%POEMS.length;
+    const v=$('#view'); v.classList.remove('view'); void v.offsetWidth; v.classList.add('view');
+    const p=POEMS[S.pi];
+    v.innerHTML=`<div class="verse">${p.quan.map(q=>q.split('。').filter(Boolean).map(s=>`<span class="q">${esc(s)}。</span>`).join('')).join('')}</div>
+      <div class="ana"><span class="h">— 析 —</span>${esc(p.ana)}</div>
+      <div class="pick"><button class="btn" id="copy2">抄入今日</button><button class="btn q" id="next2">再看</button></div>`;
+    $('#copy2').onclick=()=>saveWord(p.ju,true);
+    $('#next2').onclick=()=>$('#next').click&&0;
+    $('#next2').onclick=()=>{ S.pi=(S.pi+1)%POEMS.length; render(); };
+    bind();
+  };
+  document.querySelectorAll('.nav a').forEach(a=>a.onclick=()=>{S.tab=a.dataset.t;S.draft='';render();window.scrollTo(0,0)});
 }
-window.qlzBack=function(){ if(S.sheet){S.sheet='';render();return true} return false };
-
-function cacheGet(){ try{ const s=localStorage.getItem('qh_cache'); const j=s?JSON.parse(s):null; return j&&j.members?j:null }catch(e){ return null } }
-function cachePut(d){ try{ localStorage.setItem('qh_cache', JSON.stringify(d)) }catch(e){} }
-(async function(){
-  const c=cacheGet();
-  if(c){ S.d=c; render(); }          // 先翻开上次那一页，不等网
-  try{
-    const d=await loadData();
-    if(!d) throw new Error('取不到册子：GitHub 那边没有回应');
-    S.d=d; cachePut(d); render();
-  }catch(e){ if(!c){ S.err=e.message; render(); } }
-  setInterval(async()=>{try{const d=await loadData(); if(d){S.d=d; cachePut(d); if(S.tab!=='me')render()}}catch(e){}},45000);
-})();
+function saveWord(raw,fromPoem){
+  const t=(raw||'').trim(); if(!t) return;
+  if(t.length>60){ toast('一句就好，别太长'); return }
+  const a=notes(); const k=todayKey(); const i=a.findIndex(n=>n.d===k);
+  if(i>-1) a[i]={d:k,t,tm:Date.now()}; else a.push({d:k,t,tm:Date.now()});
+  saveNotes(a); S.draft=''; render();
+  toast(fromPoem?'已抄入今日':'收下了');
+  if(fromPoem) setTimeout(()=>{S.tab='today';render()},700);
+}
+$('#date').innerHTML=dateText();
+render();
+window.qlzBack=()=>{ if(S.tab!=='today'){S.tab='today';render();return true} return false };
 </script>
 </body>
 </html>
