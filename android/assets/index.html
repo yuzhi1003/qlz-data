@@ -327,6 +327,11 @@ function viewMe(){
     <div class="small" style="margin-top:8px">只存在本机，不上传。无令牌也能读，只是写不进。</div>
   </div>
   <div class="card">
+    <div class="hd"><span class="t">版本</span><span class="tm" id="verNow">${curVersion()?'v'+curVersion():'网页版'}</span></div>
+    <div class="body small" id="updMsg">与云端比一比，有新册页就换，像应用商店那样。</div>
+    <div style="text-align:right;margin-top:8px"><button class="btn" id="updGo">检查更新</button></div>
+  </div>
+  <div class="card">
     <div class="hd"><span class="t">关于</span></div>
     <div class="body small">清欢 · 册页第一版<br>名录、公告、接龙、花繁，四事皆实。云端一改，处处皆改。</div>
   </div>`;
@@ -342,6 +347,36 @@ function render(){
   bind();
 }
 
+const NATIVE=(()=>{try{return window.QLZNative||null}catch(e){return null}})();
+function curVersion(){ try{ const s=NATIVE&&NATIVE.version?NATIVE.version():''; const v=String(s||'').split('|')[0]; return v&&v!=='null'?v:''; }catch(e){ return ''; } }
+function cmpVer(a,b){
+  const pa=String(a).split('.').map(n=>parseInt(n,10)||0), pb=String(b).split('.').map(n=>parseInt(n,10)||0);
+  for(let i=0;i<Math.max(pa.length,pb.length);i++){ const x=pa[i]||0,y=pb[i]||0; if(x!==y) return x>y?1:-1; }
+  return 0;
+}
+async function checkUpdate(){
+  const msg=$('#updMsg'), btn=$('#updGo'); if(!btn) return;
+  btn.disabled=true; btn.textContent='问着…'; msg.textContent='正在问云端最新一版。';
+  let rel=null;
+  try{ const w=withTimeout(9000); const r=await fetch('https://api.github.com/repos/yuzhi1003/qlz-data/releases/latest',{signal:w.signal}); w.clear(); if(r.ok) rel=await r.json(); }catch(e){}
+  btn.disabled=false;
+  if(!rel||!rel.tag_name){ btn.textContent='检查更新'; msg.textContent='问不到云端，等网好些再试。'; return; }
+  const ver=String(rel.tag_name).replace(/^apk[vV]?/,'');
+  const apk=(rel.assets||[]).find(a=>/\.apk$/i.test(a.name))||null;
+  const cur=curVersion();
+  const fresh=cur? cmpVer(ver,cur)>0 : true;
+  if(!fresh){
+    btn.textContent='已是最新'; msg.textContent='册页已是最新（v'+cur+'）。';
+    setTimeout(()=>{btn.textContent='检查更新'},1800); return;
+  }
+  msg.textContent='云端有新册：v'+ver+'。换上便是。';
+  btn.textContent='更新到 v'+ver;
+  btn.onclick=()=>{
+    if(NATIVE&&NATIVE.installApk&&apk){ msg.textContent='正在下载，下好会弹安装。'; NATIVE.installApk(apk.browser_download_url); }
+    else if(apk){ location.href=apk.browser_download_url; }
+    else { location.href='https://github.com/yuzhi1003/qlz-data/releases/latest'; }
+  };
+}
 function bind(){
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
   document.querySelectorAll('[data-open]').forEach(c=>c.onclick=e=>{
@@ -351,6 +386,7 @@ function bind(){
   const meSel=$('#meSel'); if(meSel) meSel.onchange=()=>{S.me=meSel.value;localStorage.setItem('qh_me',S.me);render();toast(S.me?'认下了':'已放下')};
   const tkGo=$('#tkGo'); if(tkGo) tkGo.onclick=()=>{const v=$('#tk').value.trim();if(!v)return toast('空着呢');localStorage.setItem('qh_token',v);toast('令牌存好了');render()};
   const tkDel=$('#tkDel'); if(tkDel) tkDel.onclick=()=>{localStorage.removeItem('qh_token');toast('已抹去');render()};
+  const updGo=$('#updGo'); if(updGo) updGo.onclick=checkUpdate;
   const ntGo=$('#ntGo'); if(ntGo) ntGo.onclick=()=>{
     const t=$('#ntT').value.trim(), b=$('#ntB').value.trim();
     if(!t||!b) return toast('题与文都要有');
