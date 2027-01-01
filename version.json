@@ -1,6 +1,6 @@
 {
- "version": "1.9.8.2",
- "code": 17,
- "apk": "https://github.com/yuzhi1003/qlz-data/releases/download/apkv1.9.8.2/qinghuan-1.9.8.2.apk",
- "note": "图标改自适应；开局先给旧页；图压 webp；新增「议」与「递帖」"
+ "version": "1.9.8.3",
+ "code": 18,
+ "apk": "https://yuzhi1003.github.io/qlz-data/qinghuan-1.9.8.3.apk",
+ "note": "更新改走浏览器；其余同上一版"
 }
