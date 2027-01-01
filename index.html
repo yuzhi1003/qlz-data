@@ -3,81 +3,373 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2ede3">
+<meta name="theme-color" content="#f2ecdf">
 <title>清欢</title>
 <style>
-  :root{
-    --ink:#24221e;
-    --ink-soft:#3a362f;
-    --seal:#9e3b2f;
-  }
-  html,body{height:100%;margin:0}
-  body{
-    background:
-      radial-gradient(140% 110% at 50% 8%,#fbf8f2 0%,#f2ede3 42%,#e7dfd0 78%,#ded5c4 100%);
-    display:flex;align-items:center;justify-content:center;
-    overflow:hidden;
-    -webkit-tap-highlight-color:transparent;
-    position:relative;
-  }
-  body::before{
-    content:"";position:absolute;inset:0;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.35'/></svg>");
-    opacity:.16;mix-blend-mode:multiply;pointer-events:none;
-  }
-  body::after{
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(120% 95% at 50% 45%,rgba(0,0,0,0) 55%,rgba(96,84,62,.14) 100%);
-  }
-  .board{
-    writing-mode:vertical-rl;
-    display:flex;flex-direction:column;
-    gap:1.05em;
-    align-items:flex-start;
-    padding:8vh 6vw;
-    position:relative;z-index:2;
-  }
-  .col{
-    display:block;
-    font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","Source Han Serif SC","Noto Serif CJK SC",serif;
-    font-size:clamp(27px,8.4vw,60px);
-    line-height:1.5;
-    letter-spacing:.30em;
-    color:var(--ink);
-    text-shadow:0 0 1px rgba(36,34,30,.28);
-    user-select:none;
-  }
-  .col.main{opacity:.97}
-  .col.sub{
-    font-size:clamp(24px,7.4vw,52px);
-    letter-spacing:.34em;
-    color:var(--ink-soft);
-    opacity:.86;
-    padding-block-start:.16em;
-  }
-  .col.sub span{opacity:.8}
-  .seal{
-    position:absolute;z-index:2;
-    left:14vw;bottom:13vh;
-    width:1.55em;height:3.0em;
-    font-size:clamp(13px,3.4vw,18px);
-    display:flex;align-items:center;justify-content:center;
-    background:var(--seal);
-    color:#f8f3e8;
-    border-radius:2px;
-    opacity:.82;
-    writing-mode:vertical-rl;
-    letter-spacing:.04em;
-    font-family:"Kaiti SC","STKaiti","KaiTi",serif;
-    transform:rotate(-1.5deg);
-  }
+:root{
+  --paper:#f4efe3; --paper2:#ece5d5; --ink:#2a2825; --ink2:#5d564a;
+  --zhu:#9c3b2e; --tai:#54654c; --line:rgba(70,60,45,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(140% 110% at 50% 0%,#fbf7ee 0%,#f4efe3 40%,#e7dfce 100%) fixed;
+  color:var(--ink);
+  font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","Source Han Serif SC","Noto Serif CJK SC",serif;
+  font-size:16px;line-height:1.75;
+  position:relative;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.4'/></svg>");
+  opacity:.13;mix-blend-mode:multiply;
+}
+#app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:0 16px 40px}
+
+/* 牌匾 */
+.pai{display:flex;align-items:center;justify-content:center;gap:10px;padding:26px 0 4px}
+.pai .zi{
+  font-size:34px;letter-spacing:.24em;font-weight:500;
+  text-shadow:0 1px 0 rgba(255,255,255,.6);
+}
+.pai .seal{
+  width:26px;height:26px;border-radius:3px;background:var(--zhu);color:#fbf5ea;
+  font-size:13px;display:flex;align-items:center;justify-content:center;
+  transform:rotate(-4deg);opacity:.88;line-height:1;letter-spacing:0
+}
+.pai .yi{font-size:12px;color:var(--ink2);writing-mode:vertical-rl;letter-spacing:.2em;opacity:.7}
+
+/* 书签 tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:0 0 auto;border:1px solid var(--line);background:rgba(255,252,244,.55);
+  color:var(--ink2);font-family:inherit;font-size:15px;letter-spacing:.14em;
+  padding:6px 14px 5px;border-radius:2px 2px 0 0;position:relative;
+}
+.tabs button.on{background:#fbf6ea;color:var(--ink);border-color:rgba(140,50,35,.5);box-shadow:0 2px 0 0 var(--zhu) inset}
+
+/* 通用卡片 */
+.card{
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,252,245,.86),rgba(250,245,235,.7));
+  border-radius:3px;padding:14px 15px;margin:0 0 12px;position:relative;
+}
+.card::after{content:"";position:absolute;inset:4px;border:1px solid rgba(120,105,80,.1);pointer-events:none;border-radius:2px}
+.hd{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.hd .t{font-size:17px;letter-spacing:.06em}
+.hd .tm{margin-left:auto;font-size:12px;color:var(--ink2);opacity:.75;flex:0 0 auto}
+.pin{font-size:11px;color:var(--zhu);border:1px solid rgba(156,59,46,.5);padding:0 4px;border-radius:2px;line-height:16px}
+.body{font-size:15.5px;color:#33302a;white-space:pre-wrap;word-break:break-word}
+.small{font-size:12.5px;color:var(--ink2);opacity:.8}
+
+/* 卷首 */
+.motto{
+  display:flex;justify-content:center;padding:16px 0 10px;
+}
+.motto .frame{
+  writing-mode:vertical-rl;display:flex;flex-direction:column;gap:.9em;
+  padding:22px 20px;border:1px solid rgba(120,105,80,.28);
+  box-shadow:inset 0 0 0 4px rgba(255,252,245,.6),inset 0 0 0 5px rgba(120,105,80,.12);
+}
+.motto .c{font-size:26px;letter-spacing:.3em;opacity:.93}
+.motto .c.sub{font-size:23px;opacity:.72;padding-block-start:.14em;color:#4a443b}
+.stat{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 16px}
+.stat div{font-size:12.5px;color:var(--ink2);border-bottom:1px solid rgba(120,105,80,.25);padding:0 2px 2px}
+.stat b{font-size:16px;color:var(--ink);font-weight:500;margin:0 2px}
+
+/* 名录 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.person{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:3px;background:rgba(255,252,245,.6)}
+.person img,.person .ph{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid rgba(120,105,80,.3)}
+.person .ph{display:flex;align-items:center;justify-content:center;background:var(--paper2);font-size:18px;color:#6a6151}
+.person .n{font-size:16px;letter-spacing:.08em}
+.person .s{font-size:11.5px;color:var(--ink2);opacity:.8;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.person.dev .n::after{content:"◈";font-size:10px;color:var(--zhu);margin-left:4px;vertical-align:super}
+
+/* 接龙 */
+.entry{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px dashed rgba(120,105,80,.18);font-size:14.5px}
+.entry .no{width:18px;color:var(--ink2);font-size:12px;opacity:.7}
+.entry .nm{letter-spacing:.08em}
+.entry .nt{margin-left:auto;color:var(--ink2);font-size:12.5px;opacity:.8}
+.bar{height:4px;background:rgba(120,105,80,.15);border-radius:2px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tai),#7d8f70)}
+
+/* 按钮 */
+.btn{
+  font-family:inherit;font-size:14.5px;letter-spacing:.16em;color:#fbf6ea;
+  background:var(--tai);border:none;border-radius:2px;padding:8px 18px;
+  box-shadow:0 1px 0 rgba(0,0,0,.12);
+}
+.btn:active{transform:translateY(1px)}
+.btn.red{background:var(--zhu)}
+.btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.45}
+textarea,input[type=text],input[type=password]{
+  width:100%;font-family:inherit;font-size:15px;color:var(--ink);
+  background:rgba(255,253,248,.8);border:1px solid var(--line);border-radius:2px;padding:9px 11px;
+  outline:none;
+}
+textarea{min-height:88px;resize:vertical;line-height:1.7}
+input:focus,textarea:focus{border-color:rgba(140,50,35,.45)}
+
+/* 花繁 */
+.post img{width:100%;border-radius:2px;margin-top:8px;border:1px solid var(--line)}
+.avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(120,105,80,.3)}
+
+/* 我的 */
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.row label{flex:0 0 76px;font-size:14.5px;color:var(--ink2)}
+select{font-family:inherit;font-size:15px;padding:7px 8px;background:rgba(255,253,248,.8);border:1px solid var(--line);border-radius:2px;flex:1}
+
+/* 底部 */
+.foot{text-align:center;font-size:11.5px;color:var(--ink2);opacity:.65;margin-top:22px;letter-spacing:.1em}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+  background:rgba(42,40,37,.92);color:#f7f2e7;font-size:13.5px;letter-spacing:.06em;
+  padding:9px 16px;border-radius:3px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:80vw;text-align:center
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
-  <div class="board">
-    <div class="col main">余梦了了</div>
-    <div class="col sub">知<span>不惜</span>也</div>
+<div id="app">
+  <div class="pai">
+    <div class="seal" id="paiSeal">清</div>
+    <div class="zi">清欢</div>
   </div>
-  <div class="seal">清欢</div>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="view"></main>
+  <div class="foot">人间有味是清欢</div>
+</div>
+<div id="toast"></div>
+<script>
+const CFG={
+  owner:'yuzhi1003', repo:'qlz-data', path:'qinghuan.json', branch:'main',
+  pages:'https://yuzhi1003.github.io/qlz-data/',
+  cdn:'https://cdn.jsdelivr.net/gh/yuzhi1003/qlz-data@main/',
+  api:'https://api.github.com/repos/yuzhi1003/qlz-data/'
+};
+const TABS=[['home','卷首'],['people','名录'],['notice','公告'],['chain','接龙'],['feed','花繁'],['me','我']];
+const S={d:null,me:localStorage.getItem('qh_me')||'',tab:'home',err:'',open:{} };
+
+const $=s=>document.querySelector(s);
+const esc=t=>(t==null?'':String(t)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const e2=(t)=>{const d=new Date(t||0);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'方才';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';if(s<2592000)return Math.floor(s/86400)+'天前';return e2(t)};
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
+function me(){return (S.d?.members||[]).find(m=>m.id===S.me)||null}
+
+async function loadData(){
+  const tries=[
+    ()=>fetch(CFG.pages+CFG.path+'?t='+Date.now()),
+    ()=>fetch(CFG.cdn+CFG.path),
+    ()=>fetch(CFG.api+'contents/'+CFG.path)
+  ];
+  for(const f of tries){
+    try{
+      const r=await f(); if(!r.ok) continue;
+      const txt=await r.text();
+      if(txt.trim().startsWith('{')) { const j=JSON.parse(txt); if(j.members) return j; }
+      // Contents API
+      const j=JSON.parse(txt);
+      if(j.content) return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\s/g,'')))));
+    }catch(e){}
+  }
+  return null;
+}
+
+/* ---------- 写云端 ---------- */
+async function save(mut,label){
+  const token=localStorage.getItem('qh_token');
+  if(!token) throw new Error('先在「我」里填写入令牌');
+  const g=await fetch(CFG.api+'contents/'+CFG.path,{headers:{Authorization:'Bearer '+token,'Accept':'application/vnd.github+json'}});
+  if(!g.ok) throw new Error('读不到云端（令牌或网络）');
+  const gj=await g.json();
+  const fresh=JSON.parse(decodeURIComponent(escape(atob(gj.content.replace(/\s/g,'')))));
+  mut(fresh); fresh.updatedAt=Date.now();
+  const s=JSON.stringify(fresh);
+  const b64=btoa(unescape(encodeURIComponent(s)));
+  const p=await fetch(CFG.api+'contents/'+CFG.path,{
+    method:'PUT',
+    headers:{Authorization:'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+    body:JSON.stringify({message:'清欢：'+(label||'更新'),content:b64,sha:gj.sha,branch:CFG.branch})
+  });
+  if(!p.ok) throw new Error('写不进去（'+(await p.text()).slice(0,80)+'）');
+  return fresh;
+}
+async function act(fn,label,okMsg){
+  try{
+    const fresh=await save(fn,label);
+    S.d=fresh; render(); toast(okMsg||'已记入');
+  }catch(e){ toast(e.message||'没能写进去') }
+}
+
+/* ---------- 渲染 ---------- */
+function renderTabs(){
+  $('#tabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('');
+}
+function viewHome(){
+  const d=S.d, mm=me();
+  const ns=[...(d.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.time-a.time).slice(0,2);
+  const ch=(d.chains||[]).slice().sort((a,b)=>b.at-a.at).find(c=>!c.closed);
+  const ps=(d.posts||[]).slice().sort((a,b)=>b.time-a.time)[0];
+  return `
+  <div class="motto"><div class="frame">
+    <div class="c">余梦了了</div>
+    <div class="c sub">知不惜也</div>
+  </div></div>
+  <div class="stat">
+    <div>在册 <b>${(d.members||[]).length}</b> 人</div>
+    <div>公告 <b>${(d.notices||[]).length}</b></div>
+    <div>接龙 <b>${(d.chains||[]).length}</b></div>
+    <div>花繁 <b>${(d.posts||[]).length}</b></div>
+  </div>
+  ${mm?'':`<div class="card"><div class="body small">还没认领身份。去「我」里从名录点自己，方能发帖、接龙。</div></div>`}
+  ${ns.map(n=>`<div class="card"><div class="hd">${n.pinned?'<span class="pin">置</span>':''}<span class="t">${esc(n.title)}</span><span class="tm">${ago(n.time)}</span></div>
+     <div class="body">${esc(n.body).slice(0,90)}${n.body.length>90?'…':''}</div></div>`).join('')}
+  ${ch?`<div class="card"><div class="hd"><span class="t">${esc(ch.title)}</span><span class="tm">${ch.entries.length} 人</span></div>
+     <div class="bar"><i style="width:${Math.min(100,ch.entries.length*18)}%"></i></div>
+     <div class="small">接龙尚未封卷，去「接龙」里添一笔。</div></div>`:''}
+  ${ps?`<div class="card"><div class="hd"><span class="t">花繁若轩</span><span class="tm">${ago(ps.time)}</span></div>
+     <div class="body">${esc(ps.body).slice(0,80)}${ps.body.length>80?'…':''}</div></div>`:''}
+  <div class="card"><div class="body small">册子开于今日，页页皆实。写坏了的、说不清的，都可以重来。</div></div>`;
+}
+function viewPeople(){
+  const ms=(S.d.members||[]);
+  if(!ms.length) return `<div class="card"><div class="body small">名录尚空。</div></div>`;
+  return `<div class="grid">`+ms.map(m=>`
+    <div class="person ${m.role==='developer'?'dev':''}">
+      ${m.avatar?`<img src="${m.avatar}" alt="">`:`<div class="ph">${esc(m.name[0])}</div>`}
+      <div><div class="n">${esc(m.name)}</div><div class="s">${esc(m.sig||'—')}</div></div>
+    </div>`).join('')+`</div>
+  <div class="small" style="margin-top:12px;text-align:center">共 ${ms.length} 人 · 一人一部，各记其事</div>`;
+}
+function viewNotice(){
+  const ns=[...(S.d.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.time-a.time);
+  const canWrite=me()&&me().role==='developer';
+  return (ns.length?ns.map(n=>{
+    const open=!!S.open['n'+n.id];
+    return `<div class="card" data-open="n${n.id}">
+      <div class="hd">${n.pinned?'<span class="pin">置</span>':''}<span class="t">${esc(n.title)}</span><span class="tm">${e2(n.time)}</span></div>
+      <div class="body">${open?esc(n.body):esc(n.body).slice(0,72)+(n.body.length>72?'…':'')}</div>
+      ${(n.imgs||[]).map(i=>`<img src="${i}" style="width:100%;border-radius:2px;margin-top:8px;border:1px solid var(--line)">`).join('')}
+    </div>`}).join(''):`<div class="card"><div class="body small">尚无公告。</div></div>`)
+  + (canWrite?`<div class="card">
+      <div class="hd"><span class="t">新榜一则</span></div>
+      <input id="ntT" type="text" placeholder="题头，如：本月帮务">
+      <textarea id="ntB" placeholder="正文。一句一句写，不必赶。" style="margin-top:8px"></textarea>
+      <div style="text-align:right;margin-top:8px"><button class="btn red" id="ntGo">张榜</button></div>
+    </div>`:'');
+}
+function viewChain(){
+  const cs=[...(S.d.chains||[])].sort((a,b)=>b.at-a.at);
+  const mm=me();
+  return (cs.length?cs.map(c=>{
+    const joined=mm&&c.entries.some(e=>e.uid===mm.id);
+    return `<div class="card">
+      <div class="hd"><span class="t">${esc(c.title)}</span><span class="tm">${c.closed?'已封':'进行中'}</span></div>
+      ${c.entries.length?c.entries.map((e,i)=>`<div class="entry"><span class="no">${i+1}</span><span class="nm">${esc(e.name)}</span><span class="nt">${esc(e.note||'')}</span></div>`).join(''):'<div class="body small">尚无人接。</div>'}
+      <div class="bar"><i style="width:${Math.min(100,c.entries.length*15)}%"></i></div>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <input id="cn_${c.id}" type="text" placeholder="附一句" style="flex:1">
+        <button class="btn" data-join="${c.id}" ${(!mm||joined||c.closed)?'disabled':''}>${joined?'已接':'接一笔'}</button>
+      </div>
+      ${!mm?'<div class="small" style="margin-top:6px">先到「我」里认领身份</div>':''}
+    </div>`}).join(''):`<div class="card"><div class="body small">尚无接龙。</div></div>`);
+}
+function viewFeed(){
+  const ps=[...(S.d.posts||[])].sort((a,b)=>b.time-a.time);
+  const mm=me();
+  const nm=id=>(S.d.members.find(m=>m.id===id)||{}).name||'某人';
+  return (mm?`<div class="card">
+      <div class="hd"><span class="t">添一笔</span><span class="tm">${esc(mm.name)}</span></div>
+      <textarea id="fB" placeholder="今日山色、一阕词、一句话。"></textarea>
+      <div style="text-align:right;margin-top:8px"><button class="btn red" id="fGo">记下</button></div>
+    </div>`:`<div class="card"><div class="body small">未认领身份，只能看，不能写。</div></div>`)
+  + (ps.length?ps.map(p=>{
+      const m=S.d.members.find(x=>x.id===p.uid)||{};
+      return `<div class="card post">
+        <div class="hd">${m.avatar?`<img class="avatar" src="${m.avatar}">`:''}<span class="t">${esc(m.name||nm(p.uid))}</span><span class="tm">${ago(p.time)}</span></div>
+        <div class="body">${esc(p.body)}</div>
+        ${(p.imgs||[]).map(i=>`<img src="${i}">`).join('')}
+        ${S.open['p'+p.id]?'':''}
+      </div>`}).join(''):`<div class="card"><div class="body small">花繁若轩，尚未有人留字。</div></div>`);
+}
+function viewMe(){
+  const ms=S.d.members||[];
+  const mm=me();
+  const token=localStorage.getItem('qh_token')?'已存':'未填';
+  return `<div class="card">
+    <div class="hd"><span class="t">我是谁</span><span class="tm">${mm?esc(mm.name):'未认领'}</span></div>
+    <div class="row"><label>名录</label>
+      <select id="meSel">
+        <option value="">— 选自己 —</option>
+        ${ms.map(m=>`<option value="${m.id}" ${m.id===S.me?'selected':''}>${esc(m.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="small">认领之后，方能发帖、接龙、张榜（张榜须开发者）。</div>
+  </div>
+  <div class="card">
+    <div class="hd"><span class="t">写入令牌</span><span class="tm">${token}</span></div>
+    <input id="tk" type="password" placeholder="github_pat_…">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" id="tkGo">存下</button>
+      <button class="btn ghost" id="tkDel">抹去</button>
+    </div>
+    <div class="small" style="margin-top:8px">只存在本机，不上传。无令牌也能读，只是写不进。</div>
+  </div>
+  <div class="card">
+    <div class="hd"><span class="t">关于</span></div>
+    <div class="body small">清欢 · 册页第一版<br>名录、公告、接龙、花繁，四事皆实。云端一改，处处皆改。</div>
+  </div>`;
+}
+
+function render(){
+  renderTabs();
+  const v=$('#view');
+  if(S.err){ v.innerHTML=`<div class="card"><div class="body">云端暂时连不上。<div class="small" style="margin-top:6px">${esc(S.err)}</div></div>
+    <div style="text-align:right;margin-top:8px"><button class="btn ghost" onclick="location.reload()">再试一次</button></div></div>`; return }
+  if(!S.d){ v.innerHTML=`<div class="card"><div class="body small">正在翻开册子…</div></div>`; return }
+  v.innerHTML={home:viewHome,people:viewPeople,notice:viewNotice,chain:viewChain,feed:viewFeed,me:viewMe}[S.tab]();
+  bind();
+}
+
+function bind(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+  document.querySelectorAll('[data-open]').forEach(c=>c.onclick=e=>{
+    if(e.target.closest('input,textarea,button,img'))return;
+    const k=c.dataset.open; S.open[k]=!S.open[k]; render();
+  });
+  const meSel=$('#meSel'); if(meSel) meSel.onchange=()=>{S.me=meSel.value;localStorage.setItem('qh_me',S.me);render();toast(S.me?'认下了':'已放下')};
+  const tkGo=$('#tkGo'); if(tkGo) tkGo.onclick=()=>{const v=$('#tk').value.trim();if(!v)return toast('空着呢');localStorage.setItem('qh_token',v);toast('令牌存好了');render()};
+  const tkDel=$('#tkDel'); if(tkDel) tkDel.onclick=()=>{localStorage.removeItem('qh_token');toast('已抹去');render()};
+  const ntGo=$('#ntGo'); if(ntGo) ntGo.onclick=()=>{
+    const t=$('#ntT').value.trim(), b=$('#ntB').value.trim();
+    if(!t||!b) return toast('题与文都要有');
+    act(d=>{(d.notices=d.notices||[]).unshift({id:'n'+Date.now(),title:t,body:b,time:Date.now(),pinned:false,imgs:[]})},'张榜','已张榜');
+  };
+  document.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.join, note=($('#cn_'+id)||{}).value||'';
+    const m=me(); if(!m) return toast('先认领身份');
+    act(d=>{const c=d.chains.find(x=>x.id===id); c.entries.push({uid:m.id,name:m.name,note:note.slice(0,20),time:Date.now()})},'接龙','接上了');
+  });
+  const fGo=$('#fGo'); if(fGo) fGo.onclick=()=>{
+    const m=me(), b=$('#fB').value.trim();
+    if(!b) return toast('写点什么');
+    act(d=>{(d.posts=d.posts||[]).unshift({id:'p'+Date.now(),uid:m.id,body:b,imgs:[],time:Date.now()})},'花繁','记下了');
+  };
+}
+
+(async function(){
+  try{
+    const d=await loadData();
+    if(!d) throw new Error('取不到册子：GitHub 那边没有回应');
+    S.d=d; render();
+  }catch(e){ S.err=e.message; render(); }
+  setInterval(async()=>{try{const d=await loadData(); if(d){S.d=d; if(S.tab!=='me')render()}}catch(e){}},45000);
+})();
+</script>
 </body>
 </html>
