@@ -42,7 +42,7 @@ import java.io.OutputStream;
 import java.net.URL;
 import java.net.HttpURLConnection;
 
-// build-tag: v1.9.8.5-20270101
+// build-tag: v1.9.8.9.1-20270101
 public class MainActivity extends Activity {
 
     private static final String LIVE = "https://yuzhi1003.github.io/qlz-data/index.html";
