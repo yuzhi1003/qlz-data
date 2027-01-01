@@ -6,7 +6,6 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.content.Intent;
@@ -30,18 +29,9 @@ import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import android.database.Cursor;
-import android.database.MatrixCursor;
-import android.provider.OpenableColumns;
-import android.os.ParcelFileDescriptor;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import android.provider.Settings;
-import android.os.Build.VERSION;
 
 // build-tag: v1.9.5-20270101
 public class MainActivity extends Activity {
@@ -171,19 +161,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        if (pendingInstall && web != null) {
-            try {
-                if (VERSION.SDK_INT >= 26 && getPackageManager().canRequestPackageInstalls()) {
-                    pendingInstall = false;
-                    goInstall();
-                }
-            } catch (Exception e) { }
-        }
-    }
-
-    @Override
     protected void onActivityResult(int req, int res, Intent data) {
         if (req == REQ_FILE) {
             Uri[] out = null;
@@ -251,64 +228,22 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void installApk(final String url) {
+            // 交给系统浏览器下载并安装，不走本包内的文件提供者，免得生事
             if (url == null || !url.startsWith("https://")) return;
-            toastOnUi("正在取新册页…");
-            new Thread(new Runnable() {
-                @Override public void run() {
-                    try {
-                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                        c.setInstanceFollowRedirects(true);
-                        c.setConnectTimeout(15000);
-                        c.setReadTimeout(60000);
-                        c.connect();
-                        int code = c.getResponseCode();
-                        if (code != 200) { toastOnUi("取不到（" + code + "）"); return; }
-                        File out = new File(getCacheDir(), "qinghuan-update.apk");
-                        InputStream in = c.getInputStream();
-                        OutputStream os = new FileOutputStream(out);
-                        byte[] buf = new byte[16384];
-                        int n; long total = 0;
-                        while ((n = in.read(buf)) > 0) { os.write(buf, 0, n); total += n; }
-                        os.close(); in.close();
-                        File f = new File(getCacheDir(), "qinghuan-update.apk");
-                        if (f.length() < 100000) { toastOnUi("包不完整，稍后再试"); return; }
-                        runOnUiThread(new Runnable() { @Override public void run() {
-                            pendingInstall = true;
-                            goInstall();
-                        }});
-                    } catch (Exception e) {
-                        toastOnUi("下载失败：" + e.getMessage());
-                    }
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    toastOnUi("唤不起浏览器：" + e.getMessage());
                 }
-            }).start();
+            }});
         }
     }
-
-    private boolean pendingInstall = false;
 
     private void toastOnUi(final String m) {
         runOnUiThread(new Runnable() { @Override public void run() {
             try { Toast.makeText(MainActivity.this, m, Toast.LENGTH_SHORT).show(); } catch (Exception e) { }
         }});
-    }
-
-    private void goInstall() {
-        try {
-            if (VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-                Toast.makeText(this, "请在设置里允许清欢安装应用，回来再点一次更新", Toast.LENGTH_LONG).show();
-                Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + getPackageName()));
-                startActivity(i);
-                return;
-            }
-            Intent i = new Intent(Intent.ACTION_VIEW);
-            i.setDataAndType(ApkProvider.uriFor("qinghuan-update.apk"),
-                    "application/vnd.android.package-archive");
-            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        } catch (Exception e) {
-            toastOnUi("唤不起安装器：" + e.getMessage());
-        }
     }
 
     private void ensureChannel() {
@@ -402,43 +337,5 @@ public class MainActivity extends Activity {
             web = null;
         }
         super.onDestroy();
-    }
-
-    public static class ApkProvider extends ContentProvider {
-
-        public static final String AUTHORITY = "com.qlz.qingpingyue.apk";
-
-        public static Uri uriFor(String name) {
-            return Uri.parse("content://" + AUTHORITY + "/" + name);
-        }
-
-        @Override
-        public boolean onCreate() { return true; }
-
-        @Override
-        public Cursor query(Uri u, String[] proj, String sel, String[] args, String sort) {
-            File f = new File(getContext().getCacheDir(), u.getLastPathSegment());
-            MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE}, 1);
-            c.addRow(new Object[]{f.getName(), f.length()});
-            return c;
-        }
-
-        @Override
-        public String getType(Uri u) { return "application/vnd.android.package-archive"; }
-
-        @Override
-        public Uri insert(Uri u, ContentValues v) { return null; }
-
-        @Override
-        public int delete(Uri u, String s, String[] a) { return 0; }
-
-        @Override
-        public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
-
-        @Override
-        public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException {
-            File f = new File(getContext().getCacheDir(), u.getLastPathSegment());
-            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
-        }
     }
 }
