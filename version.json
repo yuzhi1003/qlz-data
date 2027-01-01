@@ -1,6 +1,6 @@
 {
- "version": "1.9.8",
- "code": 15,
- "apk": "https://github.com/yuzhi1003/qlz-data/releases/download/apkv1.9.8/qinghuan-1.9.8.apk",
- "note": "册内可自查更新"
+ "version": "1.9.8.1",
+ "code": 16,
+ "apk": "https://github.com/yuzhi1003/qlz-data/releases/download/apkv1.9.8.1/qinghuan-1.9.8.1.apk",
+ "note": "修：打不开"
 }
