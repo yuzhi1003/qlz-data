@@ -32,7 +32,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-// build-tag: v2.0-20261128
+// build-tag: v1.9.5-20270101
 public class MainActivity extends Activity {
 
     private static final String LIVE = "https://yuzhi1003.github.io/qlz-data/index.html";
@@ -150,7 +150,7 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Bridge(), "QLZNative");
         ensureChannel();
-        web.loadUrl(LIVE + "?v=" + (System.currentTimeMillis()/60000));   // 加时间戳，绕过缓存，永远拿最新网页
+        web.loadUrl(LOCAL);   // 先开随包的那份，秒开；数据自会向云端取新
         // 网络慢到一直不出页面，也别一直白屏
         main.postDelayed(new Runnable() {
             @Override public void run() {
