@@ -9,6 +9,7 @@ import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.pm.PackageManager;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -31,6 +32,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import android.provider.Settings;
+import android.os.Build.VERSION;
 
 // build-tag: v1.9.5-20270101
 public class MainActivity extends Activity {
@@ -160,6 +165,19 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingInstall && web != null) {
+            try {
+                if (VERSION.SDK_INT >= 26 && getPackageManager().canRequestPackageInstalls()) {
+                    pendingInstall = false;
+                    goInstall();
+                }
+            } catch (Exception e) { }
+        }
+    }
+
+    @Override
     protected void onActivityResult(int req, int res, Intent data) {
         if (req == REQ_FILE) {
             Uri[] out = null;
@@ -216,6 +234,75 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface
         public String platform() { return "android"; }
+
+        @JavascriptInterface
+        public String version() {
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return pi.versionName + "|" + pi.versionCode;
+            } catch (Exception e) { return "|0"; }
+        }
+
+        @JavascriptInterface
+        public void installApk(final String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            toastOnUi("正在取新册页…");
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                        c.setInstanceFollowRedirects(true);
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(60000);
+                        c.connect();
+                        int code = c.getResponseCode();
+                        if (code != 200) { toastOnUi("取不到（" + code + "）"); return; }
+                        File out = new File(getCacheDir(), "qinghuan-update.apk");
+                        InputStream in = c.getInputStream();
+                        OutputStream os = new FileOutputStream(out);
+                        byte[] buf = new byte[16384];
+                        int n; long total = 0;
+                        while ((n = in.read(buf)) > 0) { os.write(buf, 0, n); total += n; }
+                        os.close(); in.close();
+                        File f = new File(getCacheDir(), "qinghuan-update.apk");
+                        if (f.length() < 100000) { toastOnUi("包不完整，稍后再试"); return; }
+                        runOnUiThread(new Runnable() { @Override public void run() {
+                            pendingInstall = true;
+                            goInstall();
+                        }});
+                    } catch (Exception e) {
+                        toastOnUi("下载失败：" + e.getMessage());
+                    }
+                }
+            }).start();
+        }
+    }
+
+    private boolean pendingInstall = false;
+
+    private void toastOnUi(final String m) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            try { Toast.makeText(MainActivity.this, m, Toast.LENGTH_SHORT).show(); } catch (Exception e) { }
+        }});
+    }
+
+    private void goInstall() {
+        try {
+            if (VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                Toast.makeText(this, "请在设置里允许清欢安装应用，回来再点一次更新", Toast.LENGTH_LONG).show();
+                Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                startActivity(i);
+                return;
+            }
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(ApkProvider.uriFor("qinghuan-update.apk"),
+                    "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            toastOnUi("唤不起安装器：" + e.getMessage());
+        }
     }
 
     private void ensureChannel() {
