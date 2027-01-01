@@ -30,6 +30,8 @@ import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
@@ -41,8 +43,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
 import java.net.HttpURLConnection;
+import java.util.Locale;
+import java.util.Set;
 
-// build-tag: v1.9.8.9.1-20270101
+// build-tag: v1.9.8.9.2-20270101
 public class MainActivity extends Activity {
 
     private static final String LIVE = "https://yuzhi1003.github.io/qlz-data/index.html";
@@ -236,6 +240,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void speak(final String s) {
+            if (s == null || s.length() == 0) { return; }
+            runOnUiThread(new Runnable() { @Override public void run() { say(s); } });
+        }
+
+        @JavascriptInterface
+        public void stopSpeak() {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try { if (tts != null) tts.stop(); } catch (Exception e) { }
+            }});
+        }
+
+        @JavascriptInterface
         public void installApk(final String url) {
             if (url == null || !url.startsWith("https://")) { toastOnUi("地址不对"); return; }
             lastUrl = url;
@@ -333,6 +350,52 @@ public class MainActivity extends Activity {
         catch (Exception e) { toastOnUi("没能打开下载页"); }
     }
 
+    private TextToSpeech tts = null;
+    private boolean ttsReady = false;
+    private String pendingSay = null;
+
+    private void say(final String s) {
+        try {
+            if (tts == null) { pendingSay = s; initTts(); return; }
+            if (!ttsReady) { pendingSay = s; return; }
+            tts.stop();
+            tts.speak(s, TextToSpeech.QUEUE_FLUSH, null, "qh");
+        } catch (Exception e) { toastOnUi("这边念不出声"); }
+    }
+
+    private void initTts() {
+        try {
+            tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+                @Override public void onInit(int status) {
+                    if (status != TextToSpeech.SUCCESS) { ttsReady = false; return; }
+                    try {
+                        int r = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
+                        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            tts.setLanguage(Locale.CHINESE);
+                        }
+                        Voice best = null;
+                        Set<Voice> vs = tts.getVoices();
+                        if (vs != null) {
+                            for (Voice v : vs) {
+                                Locale vl = v.getLocale();
+                                if (vl == null || !"zh".equals(vl.getLanguage())) { continue; }
+                                boolean fem = false;
+                                try { fem = v.getFeatures() != null && v.getFeatures().contains("female"); } catch (Exception e) { }
+                                if (best == null) { best = v; }
+                                if (fem) { best = v; break; }
+                            }
+                        }
+                        if (best != null) { tts.setVoice(best); }
+                        tts.setSpeechRate(0.86f);
+                        tts.setPitch(1.0f);
+                        ttsReady = true;
+                        if (pendingSay != null) { String t = pendingSay; pendingSay = null; tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "qh"); }
+                    } catch (Exception e) { }
+                }
+            });
+        } catch (Exception e) { }
+    }
+
     private void toastOnUi(final String m) {
         runOnUiThread(new Runnable() { @Override public void run() {
             try { Toast.makeText(MainActivity.this, m, Toast.LENGTH_SHORT).show(); } catch (Exception e) { }
@@ -424,6 +487,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try { if (tts != null) { tts.stop(); tts.shutdown(); tts = null; } } catch (Exception e) { }
         if (installRx != null) { try { unregisterReceiver(installRx); } catch (Exception e) { } installRx = null; }
         if (web != null) {
             web.loadUrl("about:blank");
