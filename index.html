@@ -357,12 +357,19 @@ function cmpVer(a,b){
 async function checkUpdate(){
   const msg=$('#updMsg'), btn=$('#updGo'); if(!btn) return;
   btn.disabled=true; btn.textContent='问着…'; msg.textContent='正在问云端最新一版。';
-  let rel=null;
-  try{ const w=withTimeout(9000); const r=await fetch('https://api.github.com/repos/yuzhi1003/qlz-data/releases/latest',{signal:w.signal}); w.clear(); if(r.ok) rel=await r.json(); }catch(e){}
+  let ver='', apkUrl='';
+  // 先问随站的 version.json（不限流、最快），不行再问 Releases API
+  for(const u of ['version.json','https://yuzhi1003.github.io/qlz-data/version.json','https://cdn.jsdelivr.net/gh/yuzhi1003/qlz-data@main/version.json']){
+    try{ const w=withTimeout(8000); const r=await fetch(u,{signal:w.signal}); w.clear(); if(!r.ok) continue;
+      const j=await r.json(); if(j&&j.version){ ver=String(j.version); apkUrl=j.apk||''; break; } }catch(e){}
+  }
+  if(!ver){
+    try{ const w=withTimeout(9000); const r=await fetch('https://api.github.com/repos/yuzhi1003/qlz-data/releases/latest',{signal:w.signal}); w.clear();
+      if(r.ok){ const rel=await r.json(); ver=String(rel.tag_name||'').replace(/^apk[vV]?/,'');
+        const a=(rel.assets||[]).find(x=>/\.apk$/i.test(x.name)); if(a) apkUrl=a.browser_download_url; } }catch(e){}
+  }
   btn.disabled=false;
-  if(!rel||!rel.tag_name){ btn.textContent='检查更新'; msg.textContent='问不到云端，等网好些再试。'; return; }
-  const ver=String(rel.tag_name).replace(/^apk[vV]?/,'');
-  const apk=(rel.assets||[]).find(a=>/\.apk$/i.test(a.name))||null;
+  if(!ver){ btn.textContent='检查更新'; msg.textContent='问不到云端，等网好些再试。'; return; }
   const cur=curVersion();
   const fresh=cur? cmpVer(ver,cur)>0 : true;
   if(!fresh){
@@ -372,9 +379,9 @@ async function checkUpdate(){
   msg.textContent='云端有新册：v'+ver+'。换上便是。';
   btn.textContent='更新到 v'+ver;
   btn.onclick=()=>{
-    if(NATIVE&&NATIVE.installApk&&apk){ msg.textContent='正在下载，下好会弹安装。'; NATIVE.installApk(apk.browser_download_url); }
-    else if(apk){ location.href=apk.browser_download_url; }
-    else { location.href='https://github.com/yuzhi1003/qlz-data/releases/latest'; }
+    const url=apkUrl||('https://github.com/yuzhi1003/qlz-data/releases/download/apkv'+ver+'/qinghuan-'+ver+'.apk');
+    if(NATIVE&&NATIVE.installApk){ msg.textContent='正在下载，下好会弹安装。'; NATIVE.installApk(url); }
+    else { location.href=url; }
   };
 }
 function bind(){
