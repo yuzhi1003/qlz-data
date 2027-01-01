@@ -93,6 +93,8 @@ body::before{
 .entry .nt{margin-left:auto;color:var(--ink2);font-size:12.5px;opacity:.8}
 .bar{height:4px;background:rgba(120,105,80,.15);border-radius:2px;overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--tai),#7d8f70)}
+.opt{padding:8px 0 2px;border-bottom:1px dashed rgba(120,105,80,.18);cursor:pointer}
+.opt:last-of-type{border-bottom:0}
 
 /* 按钮 */
 .btn{
@@ -151,7 +153,7 @@ const CFG={
   cdn:'https://cdn.jsdelivr.net/gh/yuzhi1003/qlz-data@main/',
   api:'https://api.github.com/repos/yuzhi1003/qlz-data/'
 };
-const TABS=[['home','卷首'],['people','名录'],['notice','公告'],['chain','接龙'],['feed','花繁'],['me','我']];
+const TABS=[['home','卷首'],['people','名录'],['notice','公告'],['chain','接龙'],['feed','花繁'],['vote','议'],['me','我']];
 const S={d:null,me:localStorage.getItem('qh_me')||'',tab:'home',err:'',open:{} };
 
 const $=s=>document.querySelector(s);
@@ -303,6 +305,27 @@ function viewFeed(){
         ${S.open['p'+p.id]?'':''}
       </div>`}).join(''):`<div class="card"><div class="body small">花繁若轩，尚未有人留字。</div></div>`);
 }
+function viewVote(){
+  const ps=[...(S.d.polls||[])];
+  const mm=me();
+  if(!ps.length) return `<div class="card"><div class="body small">尚无议题。有事要议，张榜时一并说。</div></div>`;
+  return ps.map(v=>{
+    const total=(v.opts||[]).reduce((a,o)=>a+(o.n||0),0)||1;
+    const voted=mm&&v.votes? v.votes[mm.id] : undefined;
+    const locked=v.closed||!mm;
+    return `<div class="card">
+      <div class="hd"><span class="t">${esc(v.title)}</span><span class="tm">${v.closed?'已封':'在议'}</span></div>
+      ${(v.opts||[]).map((o,i)=>{
+        const pct=Math.round((o.n||0)*100/total);
+        return `<div class="opt" data-vote="${v.id}:${i}" style="${locked||voted===i?'pointer-events:none':''}">
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="small" style="margin-top:2px">${esc(o.text)} · ${o.n||0} 票${voted===i?'（我投的）':''}</div>
+        </div>`;
+      }).join('')}
+      <div class="small" style="margin-top:6px">${v.closed?'此议已封，票数留着。':(mm?'点一项投一票，可改投，只记数与不记名。':'先到「我」里认领身份，方能投票。')}</div>
+    </div>`;
+  }).join('');
+}
 function viewMe(){
   const ms=S.d.members||[];
   const mm=me();
@@ -327,6 +350,15 @@ function viewMe(){
     <div class="small" style="margin-top:8px">只存在本机，不上传。无令牌也能读，只是写不进。</div>
   </div>
   <div class="card">
+    <div class="hd"><span class="t">递帖</span><span class="tm">给大当家</span></div>
+    <textarea id="dlB" placeholder="想说的话、想问的事、想添的一笔。"></textarea>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" id="dlGo">生成</button>
+      <button class="btn ghost" id="dlCopy">复制</button>
+    </div>
+    <div class="small" id="dlOut" style="margin-top:8px">写好生成，复制发出去；大当家落笔，册上就有。</div>
+  </div>
+  <div class="card">
     <div class="hd"><span class="t">版本</span><span class="tm" id="verNow">${curVersion()?'v'+curVersion():'网页版'}</span></div>
     <div class="body small" id="updMsg">与云端比一比，有新册页就换，像应用商店那样。</div>
     <div style="text-align:right;margin-top:8px"><button class="btn" id="updGo">检查更新</button></div>
@@ -343,7 +375,7 @@ function render(){
   if(S.err){ v.innerHTML=`<div class="card"><div class="body">云端暂时连不上。<div class="small" style="margin-top:6px">${esc(S.err)}</div></div>
     <div style="text-align:right;margin-top:8px"><button class="btn ghost" onclick="location.reload()">再试一次</button></div></div>`; return }
   if(!S.d){ v.innerHTML=`<div class="card"><div class="body small">正在翻开册子…</div></div>`; return }
-  v.innerHTML={home:viewHome,people:viewPeople,notice:viewNotice,chain:viewChain,feed:viewFeed,me:viewMe}[S.tab]();
+  v.innerHTML={home:viewHome,people:viewPeople,notice:viewNotice,chain:viewChain,feed:viewFeed,vote:viewVote,me:viewMe}[S.tab]();
   bind();
 }
 
@@ -357,11 +389,11 @@ function cmpVer(a,b){
 async function checkUpdate(){
   const msg=$('#updMsg'), btn=$('#updGo'); if(!btn) return;
   btn.disabled=true; btn.textContent='问着…'; msg.textContent='正在问云端最新一版。';
-  let ver='', apkUrl='';
+  let ver='', apkUrl='', note='';
   // 先问随站的 version.json（不限流、最快），不行再问 Releases API
   for(const u of ['version.json','https://yuzhi1003.github.io/qlz-data/version.json','https://cdn.jsdelivr.net/gh/yuzhi1003/qlz-data@main/version.json']){
     try{ const w=withTimeout(8000); const r=await fetch(u,{signal:w.signal}); w.clear(); if(!r.ok) continue;
-      const j=await r.json(); if(j&&j.version){ ver=String(j.version); apkUrl=j.apk||''; break; } }catch(e){}
+      const j=await r.json(); if(j&&j.version){ ver=String(j.version); apkUrl=j.apk||''; note=j.note||''; break; } }catch(e){}
   }
   if(!ver){
     try{ const w=withTimeout(9000); const r=await fetch('https://api.github.com/repos/yuzhi1003/qlz-data/releases/latest',{signal:w.signal}); w.clear();
@@ -376,7 +408,7 @@ async function checkUpdate(){
     btn.textContent='已是最新'; msg.textContent='册页已是最新（v'+cur+'）。';
     setTimeout(()=>{btn.textContent='检查更新'},1800); return;
   }
-  msg.textContent='云端有新册：v'+ver+'。换上便是。';
+  msg.textContent='云端有新册：v'+ver+'。'+(note?'这一版：'+note:'')+' 换上便是。';
   btn.textContent='更新到 v'+ver;
   btn.onclick=()=>{
     const url=apkUrl||('https://github.com/yuzhi1003/qlz-data/releases/download/apkv'+ver+'/qinghuan-'+ver+'.apk');
@@ -394,6 +426,31 @@ function bind(){
   const tkGo=$('#tkGo'); if(tkGo) tkGo.onclick=()=>{const v=$('#tk').value.trim();if(!v)return toast('空着呢');localStorage.setItem('qh_token',v);toast('令牌存好了');render()};
   const tkDel=$('#tkDel'); if(tkDel) tkDel.onclick=()=>{localStorage.removeItem('qh_token');toast('已抹去');render()};
   const updGo=$('#updGo'); if(updGo) updGo.onclick=checkUpdate;
+  document.querySelectorAll('[data-vote]').forEach(el=>el.onclick=()=>{
+    const [pid,idx]=el.dataset.vote.split(':'), i=parseInt(idx,10);
+    const m=me(); if(!m) return toast('先认领身份');
+    act(d=>{ const v=(d.polls||[]).find(x=>x.id===pid); if(!v)return;
+      v.votes=v.votes||{}; const old=v.votes[m.id];
+      if(old!=null&&v.opts[old]) v.opts[old].n=Math.max(0,(v.opts[old].n||0)-1);
+      v.votes[m.id]=i; v.opts[i].n=(v.opts[i].n||0)+1;
+    },'投票','已投');
+  });
+  const dlGo=$('#dlGo'); if(dlGo) dlGo.onclick=()=>{
+    const t=($('#dlB').value||'').trim(); if(!t) return toast('先写两句');
+    const m=me();
+    $('#dlOut').textContent='「清欢」递帖'+(m?'｜'+m.name:'')+'：'+t;
+  };
+  const dlCopy=$('#dlCopy'); if(dlCopy) dlCopy.onclick=()=>{
+    const t=$('#dlOut').textContent||'';
+    if(!t) return toast('先点生成');
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast('复制好了'),()=>fallbackCopy(t)); }
+    else fallbackCopy(t);
+    function fallbackCopy(txt){
+      const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta);
+      ta.select(); try{document.execCommand('copy'); toast('复制好了')}catch(e){ toast('长按这段自己复制') }
+      document.body.removeChild(ta);
+    }
+  };
   const ntGo=$('#ntGo'); if(ntGo) ntGo.onclick=()=>{
     const t=$('#ntT').value.trim(), b=$('#ntB').value.trim();
     if(!t||!b) return toast('题与文都要有');
@@ -411,13 +468,17 @@ function bind(){
   };
 }
 
+function cacheGet(){ try{ const s=localStorage.getItem('qh_cache'); const j=s?JSON.parse(s):null; return j&&j.members?j:null }catch(e){ return null } }
+function cachePut(d){ try{ localStorage.setItem('qh_cache', JSON.stringify(d)) }catch(e){} }
 (async function(){
+  const c=cacheGet();
+  if(c){ S.d=c; render(); }          // 先翻开上次那一页，不等网
   try{
     const d=await loadData();
     if(!d) throw new Error('取不到册子：GitHub 那边没有回应');
-    S.d=d; render();
-  }catch(e){ S.err=e.message; render(); }
-  setInterval(async()=>{try{const d=await loadData(); if(d){S.d=d; if(S.tab!=='me')render()}}catch(e){}},45000);
+    S.d=d; cachePut(d); render();
+  }catch(e){ if(!c){ S.err=e.message; render(); } }
+  setInterval(async()=>{try{const d=await loadData(); if(d){S.d=d; cachePut(d); if(S.tab!=='me')render()}}catch(e){}},45000);
 })();
 </script>
 </body>
