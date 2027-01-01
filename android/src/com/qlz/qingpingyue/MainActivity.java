@@ -43,10 +43,13 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
 import java.net.HttpURLConnection;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Locale;
 import java.util.Set;
 
-// build-tag: v1.9.8.9.2-20270101
+// build-tag: v1.9.8.9.3-20270101
 public class MainActivity extends Activity {
 
     private static final String LIVE = "https://yuzhi1003.github.io/qlz-data/index.html";
@@ -253,6 +256,53 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String voiceList() {
+            try {
+                if (tts == null) { initTts(); return "[]"; }
+                if (!ttsReady) { return "[]"; }
+                if (zhVoices == null) { buildVoices(); }
+                StringBuilder sb = new StringBuilder("[");
+                for (int i = 0; i < zhVoices.length; i++) {
+                    Voice v = zhVoices[i];
+                    boolean fem = false;
+                    try { fem = v.getFeatures() != null && v.getFeatures().contains("female"); } catch (Exception e) { }
+                    if (i > 0) { sb.append(","); }
+                    sb.append("{\"i\":").append(i)
+                      .append(",\"n\":\"").append(jesc(v.getName())).append("\"")
+                      .append(",\"q\":").append(v.getQuality())
+                      .append(",\"f\":").append(fem).append("}");
+                }
+                return sb.append("]").toString();
+            } catch (Exception e) { return "[]"; }
+        }
+
+        @JavascriptInterface
+        public String currentVoice() {
+            try { if (tts != null && zhVoices != null && tts.getVoice() != null) { return tts.getVoice().getName(); } } catch (Exception e) { }
+            return wantVoice == null ? "" : wantVoice;
+        }
+
+        @JavascriptInterface
+        public void pickVoice(final int idx) {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                try {
+                    if (tts == null) { initTts(); return; }
+                    if (!ttsReady) { return; }
+                    if (zhVoices == null) { buildVoices(); }
+                    if (zhVoices == null || idx < 0 || idx >= zhVoices.length) { return; }
+                    Voice v = zhVoices[idx];
+                    tts.setVoice(v);
+                    wantVoice = v.getName();
+                    getSharedPreferences("qh", 0).edit().putString("voice", wantVoice).commit();
+                    tts.setSpeechRate(0.86f);
+                    tts.setPitch(1.0f);
+                    tts.stop();
+                    tts.speak("东风夜放花千树，更吹落、星如雨。", TextToSpeech.QUEUE_FLUSH, null, "qh");
+                } catch (Exception e) { toastOnUi("这个声音用不了"); }
+            }});
+        }
+
+        @JavascriptInterface
         public void installApk(final String url) {
             if (url == null || !url.startsWith("https://")) { toastOnUi("地址不对"); return; }
             lastUrl = url;
@@ -353,6 +403,41 @@ public class MainActivity extends Activity {
     private TextToSpeech tts = null;
     private boolean ttsReady = false;
     private String pendingSay = null;
+    private Voice[] zhVoices = null;
+    private String wantVoice = null;
+
+    private static String jesc(String t) {
+        if (t == null) { return ""; }
+        return t.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    private void buildVoices() {
+        try {
+            zhVoices = null;
+            Set<Voice> vs = tts.getVoices();
+            if (vs == null) { return; }
+            ArrayList<Voice> list = new ArrayList<Voice>();
+            for (Voice v : vs) {
+                Locale vl = v.getLocale();
+                if (vl != null && "zh".equals(vl.getLanguage())) { list.add(v); }
+            }
+            Collections.sort(list, new Comparator<Voice>() {
+                @Override public int compare(Voice a, Voice b) { return b.getQuality() - a.getQuality(); }
+            });
+            zhVoices = list.toArray(new Voice[0]);
+        } catch (Exception e) { zhVoices = null; }
+    }
+
+    private void applyWantVoice() {
+        try {
+            if (wantVoice == null || tts == null) { return; }
+            if (zhVoices == null) { buildVoices(); }
+            if (zhVoices == null) { return; }
+            for (Voice v : zhVoices) {
+                if (wantVoice.equals(v.getName())) { tts.setVoice(v); return; }
+            }
+        } catch (Exception e) { }
+    }
 
     private void say(final String s) {
         try {
@@ -373,19 +458,18 @@ public class MainActivity extends Activity {
                         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                             tts.setLanguage(Locale.CHINESE);
                         }
-                        Voice best = null;
-                        Set<Voice> vs = tts.getVoices();
-                        if (vs != null) {
-                            for (Voice v : vs) {
-                                Locale vl = v.getLocale();
-                                if (vl == null || !"zh".equals(vl.getLanguage())) { continue; }
+                        wantVoice = getSharedPreferences("qh", 0).getString("voice", null);
+                        buildVoices();
+                        applyWantVoice();
+                        if (tts.getVoice() == null && zhVoices != null && zhVoices.length > 0) {
+                            Voice best = zhVoices[0];
+                            for (Voice v : zhVoices) {
                                 boolean fem = false;
                                 try { fem = v.getFeatures() != null && v.getFeatures().contains("female"); } catch (Exception e) { }
-                                if (best == null) { best = v; }
                                 if (fem) { best = v; break; }
                             }
+                            tts.setVoice(best);
                         }
-                        if (best != null) { tts.setVoice(best); }
                         tts.setSpeechRate(0.86f);
                         tts.setPitch(1.0f);
                         ttsReady = true;
